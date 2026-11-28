@@ -48,7 +48,7 @@ void Aplicacion(void)
 
     if (AplicacionLista())
     {
-        // Aca vas a llamar a tu MdeGeneral.
+    	MdeGeneral();
     }
 }
 
