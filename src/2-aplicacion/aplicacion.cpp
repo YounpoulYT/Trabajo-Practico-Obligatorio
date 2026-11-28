@@ -1,204 +1,505 @@
-/*******************************************************************************************************************************//**
- *
- * @file		Aplicacion.cpp
- * @brief		PRUEBA DEL JOYSTICK 1 con la matriz de 16x32 y los LEDs de la placa
- * @date		12 nov. 2026
- * @author		Ing. Marcelo Trujillo (base) - Juan Pablo Klymenko Campos
- *
- *  - La palanca mueve un punto por toda la matriz (16 filas x 32 columnas).
- *  - Boton de la palanca (SW, P0_19): el punto vuelve al centro de la matriz.
- *  - Mientras se aprieta un pulsador se prende una columna entera de la matriz:
- *        pulsador IZQUIERDO -> columna 0 (borde izquierdo)
- *        pulsador DERECHO   -> columna 31 (borde derecho)
- *        boton de la palanca -> fila 0 (borde de arriba), ademas de llevar el punto al centro
- *  - Los LEDs (g_out0..2 = P1_0..P1_2) tambien muestran los botones:
- *        g_out0 = pulsador IZQUIERDO   g_out1 = boton de la palanca   g_out2 = pulsador DERECHO
- *  - Cada 2 decimas manda a la PC (uart0, 9600, por el USB de la placa) la linea:
- *
- *        #JOY,x1,y1,sw1,izq1,der1,x2,y2,sw2,izq2,der2$
- *
- *    x , y         : palanca, 0..4095 (~2048 suelta). Ya vienen con los ejes corregidos:
- *                    x crece hacia la DERECHA e y crece hacia ARRIBA.
- *    sw, izq, der  : botones, 1 = apretado, 0 = suelto.
- *    El 1 es el joystick 1 y el 2 el joystick 2.
- *
- * El ejemplo del control de temperatura que habia aca se saco porque usaba el display y el
- * teclado del kit, que ya no estan (sus pines ahora son de la matriz y los joysticks).
- *
- **********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** INCLUDES
- **********************************************************************************************************************************/
-#include "inicializarInfotronic.h"
 #include "aplicacion.h"
 
-/***********************************************************************************************************************************
- *** DEFINES PRIVADOS AL MODULO
- **********************************************************************************************************************************/
-#define		FILA_CENTRO			( MATRIZ_FILAS / 2 )
-#define		COLUMNA_CENTRO		( MATRIZ_COLUMNAS / 2 )
-#define		PERIODO_MATRIZ		1		// decimas de segundo: velocidad del punto
-#define		PERIODO_PC			2		// decimas de segundo
+static Timer t_Animacion;
+static Timer t_Calibracion;
 
-/***********************************************************************************************************************************
- *** MACROS PRIVADAS AL MODULO
- **********************************************************************************************************************************/
+static bool aplicacionLista = false;
 
-/***********************************************************************************************************************************
- *** TIPOS DE DATOS PRIVADOS AL MODULO
- **********************************************************************************************************************************/
+static void EvCalibracion(void);
 
-/***********************************************************************************************************************************
- *** TABLAS PRIVADAS AL MODULO
- **********************************************************************************************************************************/
+// SCHEDULLER
 
-/***********************************************************************************************************************************
- *** OBJETOS GLOBALES PUBLICOS
- *********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** VARIABLES GLOBALES
- **********************************************************************************************************************************/
-Timer t_Matriz , t_PC;
-
-/***********************************************************************************************************************************
- *** VARIABLES GLOBALES DEL MODULO
- **********************************************************************************************************************************/
-static uint8_t s_fila = FILA_CENTRO;			// donde esta el punto
-static uint8_t s_columna = COLUMNA_CENTRO;
-static uint8_t s_swAnterior = 0;				// para detectar cuando se APRIETA el SW
-
-/***********************************************************************************************************************************
- *** FUNCIONES PRIVADAS AL MODULO
- **********************************************************************************************************************************/
-
-// Mueve el punto un lugar segun la direccion, sin salirse de la matriz
-static void MoverPunto ( Joystick::direccion_t direccion )
+void Sheduller(void)
 {
-	if ( direccion == Joystick::ARRIBA && s_fila > 0 )
-		s_fila--;
-	if ( direccion == Joystick::ABAJO && s_fila < MATRIZ_FILAS - 1 )
-		s_fila++;
-	if ( direccion == Joystick::IZQUIERDA && s_columna > 0 )
-		s_columna--;
-	if ( direccion == Joystick::DERECHA && s_columna < MATRIZ_COLUMNAS - 1 )
-		s_columna++;
+    for (uint8_t i = 0;
+         i < PerifericoTemporizado::m_countPerifericosTemporizados;
+         i++)
+    {
+        g_perifericosTemporizados[i]->HandlerDelPeriferico();
+    }
 }
 
-// Prende una columna entera de la matriz (las 16 filas)
-static void DibujarColumna ( uint8_t columna )
+// INICIALIZACION
+
+void InicializarAplicacion(void)
 {
-	for ( uint8_t fila = 0 ; fila < MATRIZ_FILAS ; fila++ )
-		g_matriz.SetPixel( fila , columna );
+    t_Calibracion.TimerStart(2, EvCalibracion, Timer::DEC);
 }
 
-// Prende una fila entera de la matriz (las 32 columnas)
-static void DibujarFila ( uint8_t fila )
+static void EvCalibracion(void)
 {
-	for ( uint8_t columna = 0 ; columna < MATRIZ_COLUMNAS ; columna++ )
-		g_matriz.SetPixel( fila , columna );
+    g_joy1.Calibrar();
+    g_joy2.Calibrar();
+
+    aplicacionLista = true;
 }
 
-// Agrega un numero en texto al final de "texto" (sin sprintf, que ocupa mucha memoria)
-static void AgregarNumero ( char *texto , uint32_t &largo , int32_t numero )
+bool AplicacionLista(void)
 {
-	char cifras[ 12 ];
-	uint8_t n = 0;
-
-	if ( numero < 0 )
-	{
-		texto[ largo++ ] = '-';
-		numero = -numero;
-	}
-	do
-	{
-		cifras[ n++ ] = '0' + ( numero % 10 );
-		numero /= 10;
-	} while ( numero > 0 );
-
-	while ( n > 0 )
-		texto[ largo++ ] = cifras[ --n ];
+    return aplicacionLista && g_matrizLista;
 }
 
-/***********************************************************************************************************************************
- *** FUNCIONES GLOBALES AL MODULO
- **********************************************************************************************************************************/
+// APLICACION PRINCIPAL
 
-void Sheduller ( void )
+void Aplicacion(void)
 {
-	for ( uint8_t i = 0 ; i < PerifericoTemporizado::m_countPerifericosTemporizados  ; i ++ )
-		g_perifericosTemporizados[i]->HandlerDelPeriferico();
+    t_Calibracion.TmrEvent();
+    t_Animacion.TmrEvent();
+
+    if (AplicacionLista())
+    {
+        // Aca vas a llamar a tu MdeGeneral.
+    }
 }
 
-void InicializarAplicacion ( void )
+struct Letra
 {
-	t_Matriz.TimerStart( PERIODO_MATRIZ , EvMatriz , Timer::DEC );
-	t_PC.TimerStart( PERIODO_PC , EvPC , Timer::DEC );
+    char c;
+    uint8_t filas[5];
+};
+
+static const Letra fuente[] =
+{
+    {'A', {2,5,7,5,5}},
+    {'C', {7,4,4,4,7}},
+    {'D', {6,5,5,5,6}},
+    {'E', {7,4,6,4,7}},
+    {'G', {7,4,5,5,7}},
+    {'I', {7,2,2,2,7}},
+    {'L', {4,4,4,4,7}},
+    {'M', {5,7,7,5,5}},
+    {'N', {5,7,7,7,5}},
+    {'O', {7,5,5,5,7}},
+    {'P', {6,5,6,4,4}},
+    {'R', {6,5,6,5,5}},
+    {'S', {7,4,7,1,7}},
+    {'T', {7,2,2,2,2}},
+    {'U', {5,5,5,5,7}},
+    {'W', {5,5,7,7,5}},
+    {'Y', {5,5,2,2,2}},
+
+    {'1', {2,6,2,2,7}},
+    {'2', {6,1,7,4,7}},
+    {'3', {6,1,3,1,6}},
+    {'4', {5,5,7,1,1}},
+
+    {' ', {0,0,0,0,0}}
+};
+static void Pixel(int fila, int columna)
+{
+    if (fila >= 0 && fila < MATRIZ_FILAS &&
+        columna >= 0 && columna < MATRIZ_COLUMNAS)
+    {
+        g_matriz.SetPixel(fila, columna);
+    }
 }
 
-// Se llama todo el tiempo desde el while del main
-void Aplicacion ( void )
+static void Texto(const char *texto, int fila, int columna,
+                  int desde = 0, int hasta = 31)
 {
-	// Eventos de los timers (cuando vencen llaman a EvMatriz / EvPC)
-	t_Matriz.TmrEvent();
-	t_PC.TmrEvent();
-
-	// Boton de la palanca: al APRETARLO el punto vuelve al centro
-	uint8_t sw = g_swJoy1.get();
-	if ( sw && !s_swAnterior )
-	{
-		s_fila = FILA_CENTRO;
-		s_columna = COLUMNA_CENTRO;
-	}
-	s_swAnterior = sw;
-
-	// LEDs: prendidos mientras el boton esta apretado
-	g_out0 = g_izqJoy1.get();
-	g_out1 = sw;
-	g_out2 = g_derJoy1.get();
+    for (; *texto; texto++, columna += 4)
+    {
+        for (unsigned i = 0; i < sizeof(fuente)/sizeof(fuente[0]); i++)
+        {
+            if (fuente[i].c == *texto)
+            {
+                for (int f = 0; f < 5; f++)
+                {
+                    for (int c = 0; c < 3; c++)
+                    {
+                        if ((fuente[i].filas[f] & (4 >> c)) &&
+                            columna+c >= desde &&
+                            columna+c <= hasta)
+                        {
+                            Pixel(fila+f, columna+c);
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
 }
 
-// Cada PERIODO_MATRIZ: mueve el punto y redibuja la matriz (con los botones apretados)
-void EvMatriz ( void )
+
+static void Centrar(const char *texto, int fila,
+                    int desde = 0, int hasta = 31)
 {
-	t_Matriz.TimerStart( PERIODO_MATRIZ , EvMatriz , Timer::DEC );
+    int largo = 0;
 
-	MoverPunto( g_joy1.GetDireccion() );
+    for (const char *p = texto; *p; p++)
+        largo++;
 
-	g_matriz.Limpiar();
-	g_matriz.SetPixel( s_fila , s_columna );
+    int columna = (MATRIZ_COLUMNAS - (4*largo-1))/2;
 
-	if ( g_izqJoy1.get() )
-		DibujarColumna( 0 );
-	if ( g_derJoy1.get() )
-		DibujarColumna( MATRIZ_COLUMNAS - 1 );
-	if ( g_swJoy1.get() )
-		DibujarFila( 0 );
-
-	g_matriz.Actualizar();
+    Texto(texto, fila, columna, desde, hasta);
 }
 
-// Pasa la posicion relativa al centro (-2048..+2047 aprox.) a 0..4095, sin salirse del rango
-static int32_t AEscalaADC ( int32_t relativo )
+static Timer_Callback dibujoActual = nullptr;
+
+static uint8_t cuadro = 0;
+static uint8_t brillo = 5;
+
+static bool continua = false;
+static bool finalizada = false;
+
+static void EvAnimacion(void);
+
+static bool DibujarCuadro(void)
 {
-	int32_t valor = Joystick::CENTRO_TEORICO + relativo;
-	if ( valor < 0 )
-		valor = 0;
-	if ( valor > 4095 )
-		valor = 4095;
-	return valor;
+    if (!AplicacionLista() || dibujoActual == nullptr)
+        return false;
+
+    g_matriz.Limpiar();
+
+    brillo = 5;
+
+    dibujoActual();
+
+    if (!g_matriz.SetIntensidad(brillo) ||
+        !g_matriz.Actualizar())
+    {
+        g_matrizLista = false;
+        t_Animacion.TimerStop();
+        finalizada = true;
+        return false;
+    }
+
+    return true;
 }
 
-// Agrega los datos de un joystick: x,y,sw,izq,der
-// x e y se mandan YA corregidos (GetX/GetY respetan la inversion de ejes y el centro medido)
-static void AgregarJoystick ( char *texto , uint32_t &largo , Joystick &joy ,
-		DigitalInputs &sw , DigitalInputs &izq , DigitalInputs &der )
+static void IniciarAnimacion(Timer_Callback dibujo,
+                             bool repetir = false)
 {
-	AgregarNumero( texto , largo , AEscalaADC( joy.GetX() ) );	texto[ largo++ ] = ',';
-	AgregarNumero( texto , largo , AEscalaADC( joy.GetY() ) );	texto[ largo++ ] = ',';
-	AgregarNumero( texto , largo , sw.get() );									texto[ largo++ ] = ',';
-	AgregarNumero( texto , largo , izq.get() );									texto[ largo++ ] = ',';
-	AgregarNumero( texto , largo , der.get() );
+    if (!AplicacionLista() || dibujoActual == dibujo)
+        return;
+
+    t_Animacion.TimerStop();
+
+    dibujoActual = dibujo;
+    cuadro = 0;
+    continua = repetir;
+    finalizada = false;
+
+    if (DibujarCuadro())
+        t_Animacion.TimerStart(1, EvAnimacion, Timer::DEC);
 }
 
+static void EvAnimacion(void)
+{
+    cuadro++;
+
+    if (continua)
+        cuadro %= 16;
+    else if (cuadro >= 40)
+    {
+        finalizada = true;
+        return;
+    }
+
+    if (DibujarCuadro())
+        t_Animacion.TimerStart(1, EvAnimacion, Timer::DEC);
+}
+
+void DetenerAnimacion(void)
+{
+    t_Animacion.TimerStop();
+
+    dibujoActual = nullptr;
+    cuadro = 0;
+    finalizada = false;
+}
+
+bool AnimacionFinalizada(void)
+{
+    return finalizada;
+}
+
+static uint8_t Respirar(uint8_t paso)
+{
+    uint8_t fase = paso % 16;
+
+    if (fase <= 8)
+        return 1 + fase;
+
+    return 1 + (16 - fase);
+}
+
+static void DibujarPressToStart(void)
+{
+    Centrar("PRESS", 1);
+    Centrar("TO START", 10);
+
+    brillo = Respirar(cuadro);
+}
+
+void PressToStart(void)
+{
+    IniciarAnimacion(DibujarPressToStart, true);
+}
+
+static void Fuego(int x, int y, uint8_t fase)
+{
+    switch (fase % 6)
+    {
+        case 0:
+            Pixel(y+2, x);
+            break;
+
+        case 1:
+            Pixel(y+1, x);
+            Pixel(y+2, x);
+            break;
+
+        case 2:
+            Pixel(y, x);
+            Pixel(y-1, x);
+            Pixel(y+1, x);
+            Pixel(y, x-1);
+            Pixel(y, x+1);
+            break;
+
+        case 3:
+            Pixel(y-2, x);
+            Pixel(y+2, x);
+            Pixel(y, x-2);
+            Pixel(y, x+2);
+
+            Pixel(y-1, x-1);
+            Pixel(y-1, x+1);
+            Pixel(y+1, x-1);
+            Pixel(y+1, x+1);
+            break;
+
+        case 4:
+            Pixel(y-2, x-2);
+            Pixel(y-2, x+2);
+            Pixel(y+2, x-2);
+            Pixel(y+2, x+2);
+
+            Pixel(y, x-3);
+            Pixel(y, x+3);
+            break;
+
+        case 5:
+            break;
+    }
+}
+
+
+static void Fuegos(uint8_t paso, int fila)
+{
+    Fuego(4, fila, paso/2);
+    Fuego(15, fila, paso/2+2);
+    Fuego(27, fila, paso/2+4);
+}
+
+
+static void DibujarPlayer1Wins(void)
+{
+    int avance = 2 * (cuadro+1);
+
+    if (avance > 32)
+        avance = 32;
+
+    Centrar("PLAYER 1", 0, 0, avance-1);
+    Centrar("WINS", 6, 0, avance-1);
+
+    Fuegos(cuadro, 13);
+
+    brillo = 5;
+}
+
+void Player1Wins(void)
+{
+    IniciarAnimacion(DibujarPlayer1Wins);
+}
+
+
+static void DibujarPlayer2Wins(void)
+{
+    int avance = 2 * (cuadro+1);
+
+    if (avance > 32)
+        avance = 32;
+
+    Centrar("PLAYER 2", 0, 32-avance, 31);
+    Centrar("WINS", 6, 32-avance, 31);
+
+    Fuegos(cuadro, 13);
+
+    brillo = 5;
+}
+
+void Player2Wins(void)
+{
+    IniciarAnimacion(DibujarPlayer2Wins);
+}
+
+
+static void DibujarYouWin(void)
+{
+    Centrar("YOU WIN", 1);
+
+    Fuegos(cuadro, 12);
+
+    brillo = Respirar(cuadro);
+}
+
+void YouWin(void)
+{
+    IniciarAnimacion(DibujarYouWin);
+}
+
+static const uint8_t caraNeutra[7] =
+{
+    0b0011100,
+    0b0100010,
+    0b1010101,
+    0b1000001,
+    0b1011101,
+    0b0100010,
+    0b0011100
+};
+
+static const uint8_t caraTriste[7] =
+{
+    0b0011100,
+    0b0100010,
+    0b1010101,
+    0b1000001,
+    0b1001001,
+    0b0110110,
+    0b0011100
+};
+
+static const uint8_t caraFeliz[7] =
+{
+    0b0011100,
+    0b0100010,
+    0b1010101,
+    0b1000001,
+    0b1010101,
+    0b0101010,
+    0b0011100
+};
+
+static void Dibujo7(const uint8_t *dibujo,
+                    int fila, int columna)
+{
+    for (int f = 0; f < 7; f++)
+    {
+        for (int c = 0; c < 7; c++)
+        {
+            if (dibujo[f] & (1U << (6-c)))
+                Pixel(fila+f, columna+c);
+        }
+    }
+}
+
+
+static void DibujarYouLose(void)
+{
+    Centrar("YOU", 1);
+    Centrar("LOSE", 10);
+
+    if (cuadro < 8)
+    {
+        Dibujo7(caraNeutra, 5, 0);
+        Dibujo7(caraNeutra, 5, 25);
+    }
+    else
+    {
+        Dibujo7(caraTriste, 5, 0);
+        Dibujo7(caraTriste, 5, 25);
+    }
+
+    brillo = 5;
+}
+
+void YouLose(void)
+{
+    IniciarAnimacion(DibujarYouLose);
+}
+
+
+static void DibujarNewRecord(void)
+{
+    Centrar("NEW", 1);
+    Centrar("RECORD", 10);
+
+    Dibujo7(caraFeliz, 0, 0);
+    Dibujo7(caraFeliz, 0, 25);
+
+    brillo = Respirar(cuadro);
+}
+
+void NewRecord(void)
+{
+    IniciarAnimacion(DibujarNewRecord);
+}
+
+
+
+static void DibujarSelector(uint8_t seleccionado)
+{
+    if (!AplicacionLista() || seleccionado < 1 || seleccionado > 4)
+        return;
+
+    DetenerAnimacion();
+
+    g_matriz.Limpiar();
+
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        char numero[] = {char('1'+i), '\0'};
+
+        Texto(numero, 1, 8*i+2);
+
+        if (seleccionado == i+1)
+        {
+            // Bordes horizontales
+            for (int c = 0; c < 8; c++)
+            {
+                Pixel(0, 8*i+c);
+                Pixel(7, 8*i+c);
+            }
+
+            // Bordes verticales
+            for (int f = 1; f < 7; f++)
+            {
+                Pixel(f, 8*i);
+                Pixel(f, 8*i+7);
+            }
+        }
+    }
+
+    Centrar("GAME", 10);
+
+    if (!g_matriz.SetIntensidad(5) ||
+        !g_matriz.Actualizar())
+    {
+        g_matrizLista = false;
+    }
+}
+
+void SelectorJuego1(void)
+{
+    DibujarSelector(1);
+}
+
+void SelectorJuego2(void)
+{
+    DibujarSelector(2);
+}
+
+void SelectorJuego3(void)
+{
+    DibujarSelector(3);
+}
+
+void SelectorJuego4(void)
+{
+    DibujarSelector(4);
+//cada periodo manda el menu hasta que se elija el juego o termine
+}
