@@ -17,6 +17,7 @@ CMakeLists.txt.user
 # Configuracion propia de cada compu / de cada placa
 .metadata/
 *.launch
+.settings/language.settings.xml
 
 # Notas personales
 NOTAS-LOCALES/
