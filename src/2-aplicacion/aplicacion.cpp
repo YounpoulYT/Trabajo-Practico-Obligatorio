@@ -501,4 +501,5 @@ void SelectorJuego3(void)
 void SelectorJuego4(void)
 {
     DibujarSelector(4);
+//cada periodo manda el menu hasta que se elija el juego o termine
 }
