@@ -36,7 +36,7 @@ static void EvCalibracion(void)
 
 bool AplicacionLista(void)
 {
-    return aplicacionLista && g_matrizLista;
+    return g_matrizLista;
 }
 
 // APLICACION PRINCIPAL
@@ -45,11 +45,8 @@ void Aplicacion(void)
 {
     t_Calibracion.TmrEvent();
     t_Animacion.TmrEvent();
+    MdeGeneral();
 
-    if (AplicacionLista())
-    {
-    	MdeGeneral();
-    }
 }
 
 struct Letra

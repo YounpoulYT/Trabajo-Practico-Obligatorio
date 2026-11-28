@@ -8,7 +8,7 @@
 void Sheduller(void);
 void InicializarAplicacion(void);
 void Aplicacion(void);
-bool AplicacionLista(void);
+
 
 // Animaciones
 void PressToStart(void);
