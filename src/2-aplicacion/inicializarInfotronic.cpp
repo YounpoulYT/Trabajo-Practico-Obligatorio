@@ -116,7 +116,16 @@ void InicializarInfotronic(void)
     SysTick_Inicializar(1);
 
     // Inicializar SPI y MAX7219
-    g_matrizLista =
-        g_spiMatriz.Inicializar(24000000UL, 500000UL, 0)
-        && g_matriz.Inicializar(1);
+    bool spiOk = g_spiMatriz.Inicializar(
+        24000000UL, 500000UL, 0
+    );
+
+    bool matrizOk = false;
+
+    if (spiOk)
+    {
+        matrizOk = g_matriz.Inicializar(0);
+    }
+
+    g_matrizLista = spiOk && matrizOk;
 }

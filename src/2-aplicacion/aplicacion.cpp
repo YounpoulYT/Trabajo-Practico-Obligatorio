@@ -26,17 +26,16 @@ void InicializarAplicacion(void)
     t_Calibracion.TimerStart(2, EvCalibracion, Timer::DEC);
 
     g_matriz.Limpiar();
-    g_matriz.SetIntensidad(5);
 
-    for (uint8_t f = 0; f < MATRIZ_FILAS; f++)
-    {
-        g_matriz.SetPixel(f, 0);
-        g_matriz.SetPixel(f, 31);
-    }
+    bool intensidadOk = g_matriz.SetIntensidad(0);
 
-    g_matriz.Actualizar();
+    g_matriz.SetPixel(0, 0);
+    g_matriz.SetPixel(1, 1);
+    g_matriz.SetPixel(2, 2);
+    g_matriz.SetPixel(3, 3);
+
+    bool actualizarOk = g_matriz.Actualizar();
 }
-
 static void EvCalibracion(void)
 {
     g_joy1.Calibrar();
