@@ -25,16 +25,7 @@ void InicializarAplicacion(void)
 {
     t_Calibracion.TimerStart(2, EvCalibracion, Timer::DEC);
 
-    g_matriz.Limpiar();
 
-    bool intensidadOk = g_matriz.SetIntensidad(0);
-
-    g_matriz.SetPixel(0, 0);
-    g_matriz.SetPixel(1, 1);
-    g_matriz.SetPixel(2, 2);
-    g_matriz.SetPixel(3, 3);
-
-    bool actualizarOk = g_matriz.Actualizar();
 }
 static void EvCalibracion(void)
 {
@@ -56,7 +47,7 @@ void Aplicacion(void)
     t_Calibracion.TmrEvent();
     t_Animacion.TmrEvent();
 
-    // MdeGeneral();
+    MdeGeneral();
 }
 
 struct Letra
@@ -227,9 +218,9 @@ static uint8_t Respirar(uint8_t paso)
     uint8_t fase = paso % 16;
 
     if (fase <= 8)
-        return 1 + fase;
+        return (BRILLO_ALTO - 8) + fase;
 
-    return 1 + (16 - fase);
+    return (BRILLO_ALTO - 8) + (16 - fase);
 }
 
 static void DibujarPressToStart(void)

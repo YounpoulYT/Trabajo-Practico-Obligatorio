@@ -11,9 +11,9 @@ Gpio g_loadMatriz(
 );
 
 Spi g_spiMatriz(
-    0,                  // SPI0
-    Gpio::PORT0, 16,    // CLK
-    Gpio::PORT0, 18     // MOSI - DIN
+    0,                 // SPI0
+    Gpio::PORT0, 16,   // CLK
+    Gpio::PORT0, 18    // MOSI - DIN
 );
 
 Max7219 g_matriz(&g_spiMatriz, &g_loadMatriz);
@@ -60,39 +60,51 @@ DigitalInputs g_izqJoy2(
 
 // ENTRADAS DIGITALES INFOTRONIC
 
-Gpio g_in0(Gpio::PORT0, 4, Gpio::PULLUP,
-           Gpio::INPUT, Gpio::LOW);
+Gpio g_in0(
+    Gpio::PORT0, 4, Gpio::PULLUP,
+    Gpio::INPUT, Gpio::LOW
+);
 
-Gpio g_in1(Gpio::PORT0, 7, Gpio::PULLUP,
-           Gpio::INPUT, Gpio::LOW);
+Gpio g_in1(
+    Gpio::PORT0, 7, Gpio::PULLUP,
+    Gpio::INPUT, Gpio::LOW
+);
 
-Gpio g_in2(Gpio::PORT0, 31, Gpio::PULLUP,
-           Gpio::INPUT, Gpio::LOW);
+Gpio g_in2(
+    Gpio::PORT0, 31, Gpio::PULLUP,
+    Gpio::INPUT, Gpio::LOW
+);
 
 // SALIDAS DIGITALES INFOTRONIC
 
-Gpio g_out0(Gpio::PORT1, 0, Gpio::PUSHPULL,
-            Gpio::OUTPUT, Gpio::HIGH);
+Gpio g_out0(
+    Gpio::PORT1, 0, Gpio::PUSHPULL,
+    Gpio::OUTPUT, Gpio::HIGH
+);
 
-Gpio g_out1(Gpio::PORT1, 1, Gpio::PUSHPULL,
-            Gpio::OUTPUT, Gpio::HIGH);
+Gpio g_out1(
+    Gpio::PORT1, 1, Gpio::PUSHPULL,
+    Gpio::OUTPUT, Gpio::HIGH
+);
 
-Gpio g_out2(Gpio::PORT1, 2, Gpio::PUSHPULL,
-            Gpio::OUTPUT, Gpio::HIGH);
+Gpio g_out2(
+    Gpio::PORT1, 2, Gpio::PUSHPULL,
+    Gpio::OUTPUT, Gpio::HIGH
+);
 
 // UART
 
 Uart uart0(
-    0,                  // Puerto TX
-    25,                 // Pin TX
-    0,                  // Puerto RX
-    24,                 // Pin RX
-    0,                  // UART0
-    9600,               // Baudrate
+    0,                 // Puerto TX
+    25,                // Pin TX
+    0,                 // Puerto RX
+    24,                // Pin RX
+    0,                 // UART0
+    9600,              // Baudrate
     Uart::ocho_bits,
     Uart::NoParidad,
-    64,                 // Buffer RX
-    64                  // Buffer TX
+    64,                // Buffer RX
+    64                 // Buffer TX
 );
 
 // QT
@@ -124,7 +136,7 @@ void InicializarInfotronic(void)
 
     if (spiOk)
     {
-        matrizOk = g_matriz.Inicializar(0);
+        matrizOk = g_matriz.Inicializar(15);
     }
 
     g_matrizLista = spiOk && matrizOk;
