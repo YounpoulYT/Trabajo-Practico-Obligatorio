@@ -16,6 +16,7 @@
 #include "inicializarInfotronic.h"
 #include "aplicacion.h"
 
+
 int main ( void )
 {
 	// PLL, SysTick, matriz y calibracion del joystick (NO tocar la palanca al arrancar)
@@ -25,6 +26,5 @@ int main ( void )
 	while ( 1 )
 	{
 		Aplicacion();
-		void MdeGeneral(void);
 	}
 }

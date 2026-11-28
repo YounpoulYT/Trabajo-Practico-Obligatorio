@@ -2,6 +2,8 @@
 #define APLICACION_H_
 
 #include "inicializarInfotronic.h"
+#include "MdeGeneral.h"
+
 
 void Sheduller(void);
 void InicializarAplicacion(void);
