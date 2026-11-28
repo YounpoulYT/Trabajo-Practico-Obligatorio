@@ -1,30 +1,16 @@
-/*******************************************************************************************************************************//**
- *
- * @file		main.cpp
- * @brief		Programa principal del TPO
- * @date		12 nov. 2026
- * @author		Juan Pablo Klymenko Campos
- *
- * Los objetos de hardware (matriz, joystick, LEDs, uart) se crean en inicializarInfotronic.cpp.
- * Lo que hace el programa esta en aplicacion.cpp.
- *
- **********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** INCLUDES
- **********************************************************************************************************************************/
 #include "inicializarInfotronic.h"
-#include "aplicacion.h"
 
-
-int main ( void )
+int main(void)
 {
-	// PLL, SysTick, matriz y calibracion del joystick (NO tocar la palanca al arrancar)
-	InicializarInfotronic();
-	InicializarAplicacion();
+    InicializarInfotronic();
 
-	while ( 1 )
-	{
-		Aplicacion();
-	}
+    if (g_matrizLista)
+    {
+        g_matriz.SetPixel(0, 0);  // Fila 0, columna 0
+        g_matriz.Actualizar();    // Envía el dibujo a la matriz
+    }
+
+    while (1)
+    {
+    }
 }
