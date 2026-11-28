@@ -26,6 +26,8 @@ void MdeGeneral(void)
     switch (estado)
     {
         case ESPERANDO:
+        	PressToStart();
+
 
             break;
 

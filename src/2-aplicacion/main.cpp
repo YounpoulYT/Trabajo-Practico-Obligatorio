@@ -25,5 +25,6 @@ int main ( void )
 	while ( 1 )
 	{
 		Aplicacion();
+		void MdeGeneral(void);
 	}
 }
