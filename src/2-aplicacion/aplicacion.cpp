@@ -24,6 +24,17 @@ void Sheduller(void)
 void InicializarAplicacion(void)
 {
     t_Calibracion.TimerStart(2, EvCalibracion, Timer::DEC);
+
+    g_matriz.Limpiar();
+    g_matriz.SetIntensidad(5);
+
+    for (uint8_t f = 0; f < MATRIZ_FILAS; f++)
+    {
+        g_matriz.SetPixel(f, 0);
+        g_matriz.SetPixel(f, 31);
+    }
+
+    g_matriz.Actualizar();
 }
 
 static void EvCalibracion(void)
@@ -45,8 +56,8 @@ void Aplicacion(void)
 {
     t_Calibracion.TmrEvent();
     t_Animacion.TmrEvent();
-    MdeGeneral();
 
+    // MdeGeneral();
 }
 
 struct Letra

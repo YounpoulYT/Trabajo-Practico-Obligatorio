@@ -328,9 +328,9 @@ void Adc::calibrateADC(void){
 	/* Start ADC self-calibration. */
 	ADC0->CTRL |= ADC_CTRL_CALMODE_MASK;
 
-	while( ADC0->CTRL &= 0x40000000) {
-		// No hago nada hasta que no termine la calibracion del ADC.
-	}; 
+	while (ADC0->CTRL & ADC_CTRL_CALMODE_MASK)
+	{// No hago nada hasta que termine la calibracion del ADC.
+	}
 
 	/* Restore the contents of the ADC CTRL register. */
 	ADC0->CTRL = temporal;
