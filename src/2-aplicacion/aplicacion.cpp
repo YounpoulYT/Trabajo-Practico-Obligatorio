@@ -202,10 +202,3 @@ static void AgregarJoystick ( char *texto , uint32_t &largo , Joystick &joy ,
 	AgregarNumero( texto , largo , der.get() );
 }
 
-//cada periodo manda el menu hasta que se elija el juego o termine
-void EvPC ( void )
-{
-	t_PC.TimerStart( PERIODO_PC , EvPC , Timer::DEC );
-
-	g_pc.EnviarSerpiente( 0,45,12,87 );
-}

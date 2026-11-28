@@ -9,6 +9,11 @@ Release/
 *.bin
 *.hex
 
+#Generado por qt de cada uno
+build/
+*.pro.user
+CMakeLists.txt.user
+
 # Configuracion propia de cada compu / de cada placa
 .metadata/
 *.launch
