@@ -18,7 +18,10 @@
 #include "Joystick.h"
 #include "MAX7219.h"
 #include "QTcreator.h"
+
 constexpr uint8_t BRILLO_ALTO = 15;
+constexpr uint8_t BRILLO_MEDIO = 7;
+
 // DEFINES GLOBALES
 
 #define SP      g_in0

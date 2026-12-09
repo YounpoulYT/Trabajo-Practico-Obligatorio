@@ -16,6 +16,7 @@ void Player1Wins(void);
 void Player2Wins(void);
 void YouWin(void);
 void YouLose(void);
+void GameOver(void);
 void NewRecord(void);
 
 // Control de animaciones
@@ -23,6 +24,7 @@ void DetenerAnimacion(void);
 bool AnimacionFinalizada(void);
 
 // Selector de juegos
+void MostrarSelector(uint8_t juego);
 void SelectorJuego1(void);
 void SelectorJuego2(void);
 void SelectorJuego3(void);

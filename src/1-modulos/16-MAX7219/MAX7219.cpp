@@ -68,6 +68,31 @@ bool Max7219::SetIntensidad(uint8_t intensidad)
     return EnviarATodos(MAX_REG_INTENSIDAD, intensidad);
 }
 
+bool Max7219::SetIntensidadModuloSuperior(uint8_t posicion, uint8_t intensidad)
+{
+    // Posiciones de izquierda a derecha: 0, 1, 2 y 3.
+    if (!m_inicializado || posicion >= 4 || intensidad > 15)
+        return false;
+
+    // Mismo orden físico que usa SetPixel() para la tira superior.
+    uint8_t modulo = posicion;
+
+    if (MATRIZ_MODULOS_AL_REVES)
+        modulo = 3 - modulo;
+
+    if (MATRIZ_TIRAS_AL_REVES)
+        modulo += 4;
+
+    // Los demás chips reciben registro 0 (NO-OP) y conservan su brillo.
+    uint8_t datos[2 * MATRIZ_MODULOS] = {};
+    uint8_t indice = 2 * (MATRIZ_MODULOS - 1 - modulo);
+
+    datos[indice]     = MAX_REG_INTENSIDAD;
+    datos[indice + 1] = intensidad;
+
+    return Enviar(datos);
+}
+
 void Max7219::Limpiar()
 {
     for (uint8_t modulo = 0; modulo < MATRIZ_MODULOS; modulo++)

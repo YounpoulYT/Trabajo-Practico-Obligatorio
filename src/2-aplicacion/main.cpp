@@ -1,16 +1,13 @@
 #include "inicializarInfotronic.h"
+#include "aplicacion.h"
 
 int main(void)
 {
-    InicializarInfotronic();
-
-    if (g_matrizLista)
-    {
-        g_matriz.SetPixel(0, 0);  // Fila 0, columna 0
-        g_matriz.Actualizar();    // Envía el dibujo a la matriz
-    }
+	InicializarInfotronic();
+    InicializarAplicacion();
 
     while (1)
     {
+        Aplicacion();
     }
 }

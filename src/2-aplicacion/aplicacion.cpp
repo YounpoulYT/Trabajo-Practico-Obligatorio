@@ -75,6 +75,7 @@ static const Letra fuente[] =
     {'U', {5,5,5,5,7}},
     {'W', {5,5,7,7,5}},
     {'Y', {5,5,2,2,2}},
+	{'V', {5, 5, 5, 5, 2}},
 
     {'1', {2,6,2,2,7}},
     {'2', {6,1,7,4,7}},
@@ -419,6 +420,24 @@ void YouLose(void)
 {
     IniciarAnimacion(DibujarYouLose);
 }
+static void DibujarGameOver(void)
+{
+    Centrar("GAME", 1);
+    Centrar("OVER", 9);
+
+    // Arranca fuerte, baja al mínimo y vuelve a subir.
+    static const uint8_t niveles[16] = {
+        15, 15, 12, 8, 4, 2, 1, 0,
+         0,  1,  2, 4, 8, 12, 15, 15
+    };
+
+    brillo = niveles[cuadro % 16];
+}
+
+void GameOver(void)
+{
+    IniciarAnimacion(DibujarGameOver);
+}
 
 
 static void DibujarNewRecord(void)
@@ -439,65 +458,96 @@ void NewRecord(void)
 
 
 
-static void DibujarSelector(uint8_t seleccionado)
+static uint8_t juegoQueRespira = 1;
+static uint8_t pasoSelector = 0;
+
+static void EvBrilloSelector(void)
 {
-    if (!AplicacionLista() || seleccionado < 1 || seleccionado > 4)
+    pasoSelector = (pasoSelector + 1) % 16;
+
+    static const uint8_t niveles[16] = {
+        0, 0, 1, 2, 4, 7, 10, 13,
+        15, 15, 13, 10, 7, 4, 2, 1
+    };
+
+    if (!g_matriz.SetIntensidadModuloSuperior(juegoQueRespira - 1,
+                                              niveles[pasoSelector]))
+    {
+        g_matrizLista = false;
+        return;
+    }
+
+    t_Animacion.TimerStart(1, EvBrilloSelector, Timer::DEC);
+}
+
+void MostrarSelector(uint8_t juego)
+{
+    if (!AplicacionLista() || juego < 1 || juego > 4)
         return;
 
     DetenerAnimacion();
+    juegoQueRespira = juego;
+    pasoSelector = 0;
 
     g_matriz.Limpiar();
 
     for (uint8_t i = 0; i < 4; i++)
     {
-        char numero[] = {char('1'+i), '\0'};
+        int izquierda = 8 * i;
+        int derecha = izquierda + 7;
+        char numero[] = {char('1' + i), '\0'};
 
-        Texto(numero, 1, 8*i+2);
+        Texto(numero, 1, izquierda + 2);
 
-        if (seleccionado == i+1)
+        // Cada número tiene su propio marco de 8x8.
+        for (int c = izquierda; c <= derecha; c++)
         {
-            // Bordes horizontales
-            for (int c = 0; c < 8; c++)
-            {
-                Pixel(0, 8*i+c);
-                Pixel(7, 8*i+c);
-            }
-
-            // Bordes verticales
-            for (int f = 1; f < 7; f++)
-            {
-                Pixel(f, 8*i);
-                Pixel(f, 8*i+7);
-            }
+            Pixel(0, c);
+            Pixel(7, c);
         }
+
+        for (int f = 1; f <= 6; f++)
+        {
+            Pixel(f, izquierda);
+            Pixel(f, derecha);
+        }
+    }
+    int columnaInicio = (juego - 1) * 8 + 2;
+
+    for (int c = columnaInicio; c < columnaInicio + 4; c++)
+    {
+        Pixel(8, c);
     }
 
     Centrar("GAME", 10);
 
-    if (!g_matriz.SetIntensidad(5) ||
-        !g_matriz.Actualizar())
+    // Al mover la selección, el módulo anterior vuelve a brillo medio.
+    if (!g_matriz.SetIntensidad(BRILLO_MEDIO) || !g_matriz.Actualizar())
     {
         g_matrizLista = false;
+        return;
     }
-}
 
+    t_Animacion.TimerStart(1, EvBrilloSelector, Timer::DEC);
+}
 void SelectorJuego1(void)
 {
-    DibujarSelector(1);
+	MostrarSelector(1);
 }
 
 void SelectorJuego2(void)
 {
-    DibujarSelector(2);
+	MostrarSelector(2);
 }
 
 void SelectorJuego3(void)
 {
-    DibujarSelector(3);
+	MostrarSelector(3);
 }
 
 void SelectorJuego4(void)
 {
-    DibujarSelector(4);
+	MostrarSelector(4);
 //cada periodo manda el menu hasta que se elija el juego o termine
 }
+

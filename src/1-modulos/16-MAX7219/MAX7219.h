@@ -81,6 +81,7 @@ public:
     // intensidad: 0 a 15. El valor 0 es el brillo minimo, no significa apagado.
     bool Inicializar(uint8_t intensidad = 1);
     bool SetIntensidad(uint8_t intensidad);
+    bool SetIntensidadModuloSuperior(uint8_t posicion, uint8_t intensidad);
 
     // Estas dos operaciones modifican la imagen guardada en RAM.
     // Para ver el cambio en la matriz hay que llamar a Actualizar().
