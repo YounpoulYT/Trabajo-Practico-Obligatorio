@@ -22,40 +22,40 @@ bool g_matrizLista = false;
 
 // JOYSTICK 1
 
-Adc g_adcJoy1X(5, Adc::PROMEDIO);
-Adc g_adcJoy1Y(6, Adc::PROMEDIO);
+Adc g_adcJoy1X(3, Adc::PROMEDIO);
+Adc g_adcJoy1Y(4, Adc::PROMEDIO);
 
-Joystick g_joy1(&g_adcJoy1X, &g_adcJoy1Y, false, true);
+Joystick g_joy1(&g_adcJoy1X, &g_adcJoy1Y, true, false);
 
 DigitalInputs g_swJoy1(
-    Gpio::PORT0, 19, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 28, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 DigitalInputs g_derJoy1(
-    Gpio::PORT0, 26, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 29, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 DigitalInputs g_izqJoy1(
-    Gpio::PORT0, 27, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 30, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 // JOYSTICK 2
 
-Adc g_adcJoy2X(3, Adc::PROMEDIO);
-Adc g_adcJoy2Y(4, Adc::PROMEDIO);
+Adc g_adcJoy2X(5, Adc::PROMEDIO);
+Adc g_adcJoy2Y(6, Adc::PROMEDIO);
 
-Joystick g_joy2(&g_adcJoy2X, &g_adcJoy2Y, false, true);
+Joystick g_joy2(&g_adcJoy2X, &g_adcJoy2Y, true, true);
 
 DigitalInputs g_swJoy2(
-    Gpio::PORT0, 28, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 19, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 DigitalInputs g_derJoy2(
-    Gpio::PORT0, 29, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 26, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 DigitalInputs g_izqJoy2(
-    Gpio::PORT0, 30, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 27, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 // ENTRADAS DIGITALES INFOTRONIC
