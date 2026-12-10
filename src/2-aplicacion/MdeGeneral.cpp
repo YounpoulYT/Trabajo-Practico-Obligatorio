@@ -4,7 +4,7 @@
 #include "Viborita/maquinaViborita.h"
 #include "Dibujos/maquinaDibujo.h"
 #include "Pong/maquinaPong.h"
-
+#include "C:\Users\User\Git-REPOS\Trabajo-Practico-Obligatorio\src\1-modulos\16-MAX7219\MAX7219.h"
 enum estadosGeneral { ESPERANDO, SELECCIONANDO, JUGANDO, RESULTADO };
 static estadosGeneral estado = ESPERANDO;
 enum estadosJuegos { VIBORITA = 1, PONG, DIBUJAR_CARITAS, PINTAR };
