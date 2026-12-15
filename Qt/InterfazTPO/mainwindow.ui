@@ -6,51 +6,2375 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>1000</width>
+    <height>760</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Arcade TPO - Informática II</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QComboBox" name="comboPuertos">
-    <property name="geometry">
-     <rect>
-      <x>270</x>
-      <y>110</y>
-      <width>121</width>
-      <height>22</height>
-     </rect>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="botonConectar">
-    <property name="geometry">
-     <rect>
-      <x>210</x>
-      <y>200</y>
-      <width>75</width>
-      <height>24</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Conectar</string>
-    </property>
-   </widget>
-   <widget class="QPlainTextEdit" name="textoRecibido">
-    <property name="geometry">
-     <rect>
-      <x>360</x>
-      <y>180</y>
-      <width>104</width>
-      <height>71</height>
-     </rect>
-    </property>
-   </widget>
+   <layout class="QVBoxLayout" name="layoutPrincipal">
+    <item>
+     <layout class="QHBoxLayout" name="layoutConexion">
+      <item>
+       <widget class="QLabel" name="labelPuerto">
+        <property name="text">
+         <string>Puerto:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="comboPuertos">
+        <property name="minimumSize">
+         <size>
+          <width>260</width>
+          <height>0</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="botonActualizar">
+        <property name="text">
+         <string>Actualizar</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="botonConectar">
+        <property name="text">
+         <string>Conectar</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelConexion">
+        <property name="text">
+         <string>Desconectado</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="espacio61">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>20</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="checkDepuracion">
+        <property name="text">
+         <string>Depuración</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="PantallasConFondo" name="pantallas">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+        <horstretch>0</horstretch>
+        <verstretch>1</verstretch>
+       </sizepolicy>
+      </property>
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <!-- Pagina 0: SIN_DATOS -->
+      <widget class="QWidget" name="paginaSinDatos">
+       <layout class="QVBoxLayout" name="layoutV3">
+        <item>
+         <spacer name="espacio1">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelSinDatos">
+          <property name="text">
+           <string>Conectá la placa, elegí el puerto y tocá Conectar</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 20pt; color: white; background: rgba(0,0,0,150); border-radius: 12px; padding: 6px 16px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="espacio2">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 1: INICIO -->
+      <widget class="QWidget" name="paginaInicio">
+       <layout class="QVBoxLayout" name="layoutV4">
+        <item>
+         <widget class="QLabel" name="labelTituloInicio">
+          <property name="text">
+           <string>ARCADE</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 54pt; font-weight: bold;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledInicio">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>170</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelPressStart">
+          <property name="text">
+           <string>Apretá un botón para empezar</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 2: MENU -->
+      <widget class="QWidget" name="paginaMenu">
+       <layout class="QVBoxLayout" name="layoutV7">
+        <item>
+         <widget class="QLabel" name="labelTituloMenu">
+          <property name="text">
+           <string>ELEGÍ UN JUEGO</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #ffd040; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="espacio5">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <layout class="QGridLayout" name="layoutJuegos">
+          <item row="0" column="0">
+           <widget class="QLabel" name="labelJuego1">
+            <property name="text">
+             <string>1
+Viborita</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QLabel" name="labelJuego2">
+            <property name="text">
+             <string>2
+Pong</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="2">
+           <widget class="QLabel" name="labelJuego3">
+            <property name="text">
+             <string>3
+Caritas</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="3">
+           <widget class="QLabel" name="labelJuego4">
+            <property name="text">
+             <string>4
+Pintar</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="labelJuego5">
+            <property name="text">
+             <string>5
+Tron</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QLabel" name="labelJuego6">
+            <property name="text">
+             <string>6
+Duelo</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="2">
+           <widget class="QLabel" name="labelJuego7">
+            <property name="text">
+             <string>7
+Cinchada</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="3">
+           <widget class="QLabel" name="labelJuego8">
+            <property name="text">
+             <string>8
+Ta-te-ti</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="labelJuego9">
+            <property name="text">
+             <string>9
+Rompe muro</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QLabel" name="labelJuego10">
+            <property name="text">
+             <string>10
+Flappy</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="2">
+           <widget class="QLabel" name="labelJuego11">
+            <property name="text">
+             <string>11
+Dino</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="3">
+           <widget class="QLabel" name="labelJuego12">
+            <property name="text">
+             <string>12
+Simón dice</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0">
+           <widget class="QLabel" name="labelJuego13">
+            <property name="text">
+             <string>13
+Servo (prueba)</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <spacer name="espacio6">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaMenu">
+          <property name="text">
+           <string>Mové el joystick a los costados y apretá un botón para jugar</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 3: VIBORITA -->
+      <widget class="QWidget" name="paginaViborita">
+       <layout class="QVBoxLayout" name="layoutV12">
+        <item>
+         <widget class="QFrame" name="hudViborita">
+          <property name="styleSheet">
+           <string notr="true">#hudViborita { background: rgba(0,0,0,175); border: 2px solid #60ff60; border-radius: 14px; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="layoutH11">
+           <item>
+            <layout class="QVBoxLayout" name="layoutV8">
+             <item>
+              <widget class="QLabel" name="labelHudViborita0">
+               <property name="text">
+                <string>PUNTAJE</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #60ff60; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledVivPuntaje">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV9">
+             <item>
+              <widget class="QLabel" name="labelHudViborita1">
+               <property name="text">
+                <string>MANZANAS</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #60ff60; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledVivManzanas">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV10">
+             <item>
+              <widget class="QLabel" name="labelHudViborita2">
+               <property name="text">
+                <string>TIEMPO</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #60ff60; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledVivTiempo">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTituloViborita">
+          <property name="text">
+           <string>VIBORITA</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #60ff60; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledAnimViborita">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>180</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaViborita">
+          <property name="text">
+           <string>Comé las manzanas sin chocarte con las paredes ni con tu cola</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 4: RESULTADO (todos los juegos) -->
+      <widget class="QWidget" name="paginaResultado">
+       <layout class="QVBoxLayout" name="layoutV13">
+        <item>
+         <widget class="QLabel" name="labelJuegoResultado">
+          <property name="text">
+           <string>Juego</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 20pt; color: #cccccc;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelResultado">
+          <property name="text">
+           <string>Resultado</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 46pt; font-weight: bold;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledResultado">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>170</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelResumen">
+          <property name="text">
+           <string/>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 20pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaResultado">
+          <property name="text">
+           <string>Apretá un botón para volver al menú (o esperá 10 segundos)</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 5: PONG -->
+      <widget class="QWidget" name="paginaPong">
+       <layout class="QVBoxLayout" name="layoutV20">
+        <item>
+         <widget class="QFrame" name="hudPong">
+          <property name="styleSheet">
+           <string notr="true">#hudPong { background: rgba(0,0,0,175); border: 2px solid #60a0ff; border-radius: 14px; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="layoutH18">
+           <item>
+            <layout class="QVBoxLayout" name="layoutV14">
+             <item>
+              <widget class="QLabel" name="labelHudPong0">
+               <property name="text">
+                <string>JUGADOR 1</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #60a0ff; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledPongJ1">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV15">
+             <item>
+              <widget class="QLabel" name="labelHudPong1">
+               <property name="text">
+                <string>VELOCIDAD</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #60a0ff; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledPongNivel">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV16">
+             <item>
+              <widget class="QLabel" name="labelHudPong2">
+               <property name="text">
+                <string>TIEMPO</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #60a0ff; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledPongTiempo">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV17">
+             <item>
+              <widget class="QLabel" name="labelHudPong3">
+               <property name="text">
+                <string>JUGADOR 2</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #60a0ff; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledPongJ2">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTituloPong">
+          <property name="text">
+           <string>PONG</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #60a0ff; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="espacio19">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaPong">
+          <property name="text">
+           <string>Gana el primero que llega a 5 puntos</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 6: CARITAS -->
+      <widget class="QWidget" name="paginaCaritas">
+       <layout class="QVBoxLayout" name="layoutV22">
+        <item>
+         <widget class="QLabel" name="labelTituloCaritas">
+          <property name="text">
+           <string>CARITAS</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #ffa040; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelCaritasEstado">
+          <property name="text">
+           <string>¡Preparados!</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledCaritas">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>150</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QGridLayout" name="layoutG21">
+          <item row="0" column="0">
+           <widget class="QLabel" name="labelTextoCaritasJ1">
+            <property name="text">
+             <string>Jugador 1</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size: 16pt; color: #cccccc;</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QProgressBar" name="barraCaritas1">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>40</height>
+             </size>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QProgressBar { font-size: 16pt; font-weight: bold; color: white; background: rgba(0,0,0,160); border: 2px solid #888888; border-radius: 8px; text-align: center; } QProgressBar::chunk { background: #ffa726; border-radius: 6px; }</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="labelTextoCaritasJ2">
+            <property name="text">
+             <string>Jugador 2</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size: 16pt; color: #cccccc;</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QProgressBar" name="barraCaritas2">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>40</height>
+             </size>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QProgressBar { font-size: 16pt; font-weight: bold; color: white; background: rgba(0,0,0,160); border: 2px solid #888888; border-radius: 8px; text-align: center; } QProgressBar::chunk { background: #29b6f6; border-radius: 6px; }</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelCaritasTiempo">
+          <property name="text">
+           <string>Tiempo 0:00</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaCaritas">
+          <property name="text">
+           <string>Apretá tus botones lo más rápido posible para completar tu carita</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 7: PINTAR -->
+      <widget class="QWidget" name="paginaPintar">
+       <layout class="QVBoxLayout" name="layoutV26">
+        <item>
+         <widget class="QLabel" name="labelTituloPintar">
+          <property name="text">
+           <string>PINTAR</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #d070ff; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelPintarEstado">
+          <property name="text">
+           <string>Dibujá en la matriz</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledLienzo">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>280</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="layoutH25">
+          <item>
+           <spacer name="espacio23">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="labelPintarTiempo">
+            <property name="text">
+             <string>Tiempo 0:00</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size: 22pt; color: white;</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="botonRepetirDibujo">
+            <property name="text">
+             <string>Ver de nuevo</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size: 14pt; padding: 6px 18px;</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="espacio24">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelPintarAyuda">
+          <property name="text">
+           <string>Joystick 1: mover  ·  Botón izquierdo: pintar (el cursor pasa al de al lado) o, sobre algo pintado, borrar  ·  Botón derecho: borrar  ·  Palanca: terminar</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 8: TRON -->
+      <widget class="QWidget" name="paginaTron">
+       <layout class="QVBoxLayout" name="layoutV29">
+        <item>
+         <widget class="QFrame" name="hudTron">
+          <property name="styleSheet">
+           <string notr="true">#hudTron { background: rgba(0,0,0,175); border: 2px solid #40f0ff; border-radius: 14px; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="layoutH28">
+           <item>
+            <layout class="QVBoxLayout" name="layoutV27">
+             <item>
+              <widget class="QLabel" name="labelHudTron0">
+               <property name="text">
+                <string>TIEMPO</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #40f0ff; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledTronTiempo">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTituloTron">
+          <property name="text">
+           <string>TRON</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #40f0ff; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTronEstado">
+          <property name="text">
+           <string>¡Preparados!</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 30pt; font-weight: bold; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledAnimTron">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>180</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaTron">
+          <property name="text">
+           <string>Cada uno maneja su moto con su joystick. Pierde el que choca contra un borde o una estela.</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 9: DUELO -->
+      <widget class="QWidget" name="paginaDuelo">
+       <layout class="QVBoxLayout" name="layoutV30">
+        <item>
+         <widget class="QLabel" name="labelTituloDuelo">
+          <property name="text">
+           <string>DUELO</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #ffc860; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelDueloEstado">
+          <property name="text">
+           <string>Esperá la señal...</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 34pt; font-weight: bold;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledDuelo">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>280</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaDuelo">
+          <property name="text">
+           <string>Cuando aparezca YA! en la matriz, gana el primero que aprieta. El que aprieta antes, pierde.</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 10: CINCHADA -->
+      <widget class="QWidget" name="paginaCinchada">
+       <layout class="QVBoxLayout" name="layoutV32">
+        <item>
+         <widget class="QLabel" name="labelTituloCinchada">
+          <property name="text">
+           <string>CINCHADA</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #80e060; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelCinchadaEstado">
+          <property name="text">
+           <string>¡Preparados!</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="layoutH31">
+          <item>
+           <widget class="QLabel" name="labelTextoCinchadaJ1">
+            <property name="text">
+             <string>Jugador 1</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size: 16pt; color: #cccccc;</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="PantallaLed" name="ledCinchada">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+              <horstretch>0</horstretch>
+              <verstretch>1</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>150</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="labelTextoCinchadaJ2">
+            <property name="text">
+             <string>Jugador 2</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">font-size: 16pt; color: #cccccc;</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelCinchadaTiempo">
+          <property name="text">
+           <string>Tiempo 0:00</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaCinchada">
+          <property name="text">
+           <string>Cada apretada tira de la soga hacia tu lado</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 11: TA-TE-TI -->
+      <widget class="QWidget" name="paginaTateti">
+       <layout class="QVBoxLayout" name="layoutV37">
+        <item>
+         <widget class="QLabel" name="labelTituloTateti">
+          <property name="text">
+           <string>TA-TE-TI</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #ff60b0; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTatetiTurno">
+          <property name="text">
+           <string>Turno: Jugador 1 (X)</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="layoutH35">
+          <item>
+           <spacer name="espacio33">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <layout class="QGridLayout" name="layoutTablero">
+            <item row="0" column="0">
+             <widget class="QLabel" name="labelCasilla0">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLabel" name="labelCasilla1">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="2">
+             <widget class="QLabel" name="labelCasilla2">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="labelCasilla3">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QLabel" name="labelCasilla4">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="2">
+             <widget class="QLabel" name="labelCasilla5">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="labelCasilla6">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QLabel" name="labelCasilla7">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="2">
+             <widget class="QLabel" name="labelCasilla8">
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>100</width>
+                <height>100</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <spacer name="espacio34">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>20</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <spacer name="espacio36">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 12: ROMPE MURO -->
+      <widget class="QWidget" name="paginaMuro">
+       <layout class="QVBoxLayout" name="layoutV43">
+        <item>
+         <widget class="QFrame" name="hudMuro">
+          <property name="styleSheet">
+           <string notr="true">#hudMuro { background: rgba(0,0,0,175); border: 2px solid #ff6050; border-radius: 14px; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="layoutH42">
+           <item>
+            <layout class="QVBoxLayout" name="layoutV38">
+             <item>
+              <widget class="QLabel" name="labelHudMuro0">
+               <property name="text">
+                <string>LADRILLOS</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #ff6050; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledMuroLadrillos">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV39">
+             <item>
+              <widget class="QLabel" name="labelHudMuro1">
+               <property name="text">
+                <string>VIDAS</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #ff6050; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledMuroVidas">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV40">
+             <item>
+              <widget class="QLabel" name="labelHudMuro2">
+               <property name="text">
+                <string>RÉCORD</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #ff6050; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledMuroRecord">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV41">
+             <item>
+              <widget class="QLabel" name="labelHudMuro3">
+               <property name="text">
+                <string>TIEMPO</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #ff6050; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledMuroTiempo">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTituloMuro">
+          <property name="text">
+           <string>ROMPE MURO</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #ff6050; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="PantallaLed" name="ledAnimMuro">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+            <horstretch>0</horstretch>
+            <verstretch>1</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>180</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaMuro">
+          <property name="text">
+           <string>Mové la paleta con el joystick y rompé todos los ladrillos</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 13: FLAPPY -->
+      <widget class="QWidget" name="paginaFlappy">
+       <layout class="QVBoxLayout" name="layoutV49">
+        <item>
+         <widget class="QFrame" name="hudFlappy">
+          <property name="styleSheet">
+           <string notr="true">#hudFlappy { background: rgba(0,0,0,175); border: 2px solid #ffe040; border-radius: 14px; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="layoutH47">
+           <item>
+            <layout class="QVBoxLayout" name="layoutV44">
+             <item>
+              <widget class="QLabel" name="labelHudFlappy0">
+               <property name="text">
+                <string>TUBOS</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #ffe040; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledFlappyPuntos">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV45">
+             <item>
+              <widget class="QLabel" name="labelHudFlappy1">
+               <property name="text">
+                <string>RÉCORD</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #ffe040; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledFlappyRecord">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV46">
+             <item>
+              <widget class="QLabel" name="labelHudFlappy2">
+               <property name="text">
+                <string>TIEMPO</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #ffe040; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledFlappyTiempo">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTituloFlappy">
+          <property name="text">
+           <string>FLAPPY</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #ffe040; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelFlappyEstado">
+          <property name="text">
+           <string>Apretá un botón para empezar</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 22pt; color: white;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="espacio48">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaFlappy">
+          <property name="text">
+           <string>Cada apretada es un aleteo: pasá por los huecos de los tubos</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 14: DINO -->
+      <widget class="QWidget" name="paginaDino">
+       <layout class="QVBoxLayout" name="layoutV55">
+        <item>
+         <widget class="QFrame" name="hudDino">
+          <property name="styleSheet">
+           <string notr="true">#hudDino { background: rgba(0,0,0,175); border: 2px solid #a0f060; border-radius: 14px; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="layoutH53">
+           <item>
+            <layout class="QVBoxLayout" name="layoutV50">
+             <item>
+              <widget class="QLabel" name="labelHudDino0">
+               <property name="text">
+                <string>CACTUS</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #a0f060; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledDinoPuntos">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV51">
+             <item>
+              <widget class="QLabel" name="labelHudDino1">
+               <property name="text">
+                <string>RÉCORD</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #a0f060; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledDinoRecord">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV52">
+             <item>
+              <widget class="QLabel" name="labelHudDino2">
+               <property name="text">
+                <string>TIEMPO</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #a0f060; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledDinoTiempo">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTituloDino">
+          <property name="text">
+           <string>DINO</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #a0f060; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="espacio54">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaDino">
+          <property name="text">
+           <string>Saltá los cactus con un botón o con el joystick para arriba</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <!-- Pagina 15: SIMON DICE -->
+      <widget class="QWidget" name="paginaSimon">
+       <layout class="QVBoxLayout" name="layoutV60">
+        <item>
+         <widget class="QFrame" name="hudSimon">
+          <property name="styleSheet">
+           <string notr="true">#hudSimon { background: rgba(0,0,0,175); border: 2px solid #b080ff; border-radius: 14px; }</string>
+          </property>
+          <layout class="QHBoxLayout" name="layoutH58">
+           <item>
+            <layout class="QVBoxLayout" name="layoutV56">
+             <item>
+              <widget class="QLabel" name="labelHudSimon0">
+               <property name="text">
+                <string>NIVEL</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #b080ff; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledSimonPuntos">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="layoutV57">
+             <item>
+              <widget class="QLabel" name="labelHudSimon1">
+               <property name="text">
+                <string>RÉCORD</string>
+               </property>
+               <property name="styleSheet">
+                <string notr="true">font-size: 12pt; font-weight: bold; color: #b080ff; letter-spacing: 2px;</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="PantallaLed" name="ledSimonRecord">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                 <horstretch>0</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>42</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>16777215</width>
+                 <height>42</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelTituloSimon">
+          <property name="text">
+           <string>SIMÓN DICE</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 40pt; font-weight: bold; color: #b080ff; letter-spacing: 3px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelSimonFase">
+          <property name="text">
+           <string>Mirá la secuencia...</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 30pt; font-weight: bold;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="espacio59">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QLabel" name="labelAyudaSimon">
+          <property name="text">
+           <string>Mirá la secuencia en la matriz y repetila con el joystick</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">font-size: 13pt; color: #dddddd; background: rgba(0,0,0,150); border-radius: 8px; padding: 6px;</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+    <item>
+     <widget class="QGroupBox" name="grupoDepuracion">
+      <property name="title">
+       <string>Depuración (tramas recibidas y simulador)</string>
+      </property>
+      <layout class="QVBoxLayout" name="layoutDepuracion">
+       <item>
+        <widget class="QPlainTextEdit" name="textoRecibido">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>90</height>
+          </size>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="layoutSimulador">
+         <item>
+          <widget class="QLineEdit" name="lineaPrueba">
+           <property name="placeholderText">
+            <string>Trama sin # ni $. Ej: M05, S0045012087, P0321045, X01102000001</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="botonSimular">
+           <property name="text">
+            <string>Simular</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
   </widget>
-  <widget class="QMenuBar" name="menubar"/>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>PantallaLed</class>
+   <extends>QWidget</extends>
+   <header>pantallaled.h</header>
+   <container>0</container>
+  </customwidget>
+  <customwidget>
+   <class>PantallasConFondo</class>
+   <extends>QStackedWidget</extends>
+   <header>pantallasconfondo.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

@@ -4,7 +4,7 @@
 
 namespace {
 constexpr int ancho = MATRIZ_COLUMNAS, alto = MATRIZ_FILAS;
-constexpr int largoPaleta = 3, meta = 5;
+constexpr int largoPaleta = 4, meta = 5;   // paleta de 4: ver el rebote en moverPelota()
 Timer reloj;
 EstadoPong estado = PONG_INACTIVO;
 int paleta[2], puntos[2];
@@ -88,7 +88,13 @@ void moverPelota()
                 ++velocidadPelota;
         }
         dx = -dx;
-        dy = impacto - 1; // Punta superior, centro o punta inferior.
+        // Punta de arriba: sale hacia arriba. Punta de abajo: sale hacia abajo.
+        // Las dos del centro rebotan como un espejo (conserva la direccion vertical),
+        // asi la pelota nunca sale en linea recta.
+        if (impacto == 0)
+            dy = -1;
+        else if (impacto == largoPaleta - 1)
+            dy = 1;
         // Dibujar el contacto en el borde antes de salir rebotando.
     }
     x = siguienteX;
@@ -219,4 +225,16 @@ EstadoPong MaquinaPong()
     if (estado == PONG_EN_CURSO || estado == PONG_FESTEJO)
         reloj.TmrEvent();
     return estado;
+}
+
+int PuntosPong(int jugador)
+{
+    if (jugador < 0 || jugador > 1)
+        return 0;
+    return puntos[jugador];
+}
+
+int NivelPong()
+{
+    return velocidadPelota - velocidadInicial + 1;
 }

@@ -18,6 +18,7 @@
 #include "Joystick.h"
 #include "MAX7219.h"
 #include "QTcreator.h"
+#include "Servo.h"
 
 constexpr uint8_t BRILLO_ALTO = 15;
 constexpr uint8_t BRILLO_MEDIO = 7;
@@ -70,6 +71,10 @@ extern Joystick g_joy2;
 extern DigitalInputs g_swJoy2;
 extern DigitalInputs g_derJoy2;
 extern DigitalInputs g_izqJoy2;
+
+// SERVO (el premio: abre la tapa de los caramelos)
+
+extern Servo g_servo;
 
 // UART
 

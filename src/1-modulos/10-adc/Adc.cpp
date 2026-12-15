@@ -67,10 +67,10 @@ struct canal CanalesHabilitados[] =
 		{ 0 , false },	//canal 0  :port0,   7
 		{ 0 , true },	//canal 1  :port0,   6
 		{ 0 , false },	//canal 2  :port0,  14
-		{ 0 , true },	//canal 3  :port0,  23  -> joystick 2 VRx (cable gris)
-		{ 0 , true },	//canal 4  :port0,  22  -> joystick 2 VRy (cable azul)
-		{ 0 , true },	//canal 5  :port0,  21  -> joystick 1 VRx (cable gris)
-		{ 0 , true },	//canal 6  :port0,  20  -> joystick 1 VRy (cable azul)
+		{ 0 , true },	//canal 3  :port0,  23  -> jugador 1 VRx, horizontal (cable azul)
+		{ 0 , true },	//canal 4  :port0,  22  -> jugador 1 VRy, vertical (cable gris)
+		{ 0 , true },	//canal 5  :port0,  21  -> jugador 2 VRx, horizontal (cable gris)
+		{ 0 , true },	//canal 6  :port0,  20  -> jugador 2 VRy, vertical (cable azul)
 		{ 0 , false },	//canal 7  :port0,  19
 		{ 0 , false },	//canal 8  :port0,  18
 		{ 0 , false },	//canal 9  :port0,  17

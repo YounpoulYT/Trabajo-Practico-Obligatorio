@@ -33,11 +33,17 @@ class QTcreator
 	ComunicacionAsincronica * m_uart; //El puntero al puerto que vamos a usar
 	char m_trama [20]; //Por donde se manda este mensaje
 	void AgregarNumero( uint16_t valor , uint8_t posicion ); //Para escribir numeros de 3 dìgitos
+	void AgregarDigitos( uint16_t valor , uint8_t ancho , uint8_t posicion ); //Igual pero con 1, 2 o 3 digitos
 
 	public:
 	QTcreator (ComunicacionAsincronica *uart); //constructor asi no perdemos el hilo
 	void EnviarMenu(uint8_t opcion); //metodo
 	void EnviarSerpiente( uint8_t estado , uint16_t puntaje , uint16_t manzanas , uint16_t tiempo );
+
+	// Trama generica para los otros juegos: #<tipo><valores>$
+	// Cada valor se escribe con el ancho que se le pide (1, 2 o 3 digitos).
+	// Ejemplo: tipo 'P', valores {0, 3, 2, 1, 45}, anchos {1, 1, 1, 1, 3} -> #P0321045$
+	void EnviarJuego( char tipo , const uint16_t valores[] , const uint8_t anchos[] , uint8_t cantidad );
 };
 
 /***********************************************************************************************************************************

@@ -25,6 +25,9 @@ void InicializarAplicacion(void)
 {
     t_Calibracion.TimerStart(2, EvCalibracion, Timer::DEC);
 
+    // Timers de la maquina general: envio de tramas a Qt y reloj de la partida
+    InicializarMdeGeneral();
+
 
 }
 static void EvCalibracion(void)
@@ -77,10 +80,30 @@ static const Letra fuente[] =
     {'Y', {5,5,2,2,2}},
 	{'V', {5, 5, 5, 5, 2}},
 
+    {'B', {6,5,6,5,6}},
+    {'F', {7,4,6,4,4}},
+    {'H', {5,5,7,5,5}},
+    {'J', {1,1,1,5,7}},
+    {'K', {5,5,6,5,5}},
+    {'Q', {7,5,5,7,1}},
+    {'X', {5,5,2,5,5}},
+    {'Z', {7,1,2,4,7}},
+
+    {'0', {7,5,5,5,7}},
     {'1', {2,6,2,2,7}},
     {'2', {6,1,7,4,7}},
     {'3', {6,1,3,1,6}},
     {'4', {5,5,7,1,1}},
+    {'5', {7,4,6,1,6}},
+    {'6', {7,4,7,5,7}},
+    {'7', {7,1,1,2,2}},
+    {'8', {7,5,7,5,7}},
+    {'9', {7,5,7,1,7}},
+
+    {'<', {1,2,4,2,1}},
+    {'>', {4,2,1,2,4}},
+    {'!', {2,2,2,0,2}},
+    {'-', {0,0,7,0,0}},
 
     {' ', {0,0,0,0,0}}
 };
@@ -134,9 +157,15 @@ static void Centrar(const char *texto, int fila,
     Texto(texto, fila, columna, desde, hasta);
 }
 
+void EscribirCentrado(const char *texto, int fila)
+{
+    Centrar(texto, fila);
+}
+
 static Timer_Callback dibujoActual = nullptr;
 
 static uint8_t cuadro = 0;
+static uint8_t cuadrosTotales = 0;  // como cuadro, pero no vuelve a 0 al repetir (tope 255)
 static uint8_t brillo = 5;
 
 static bool continua = false;
@@ -177,6 +206,7 @@ static void IniciarAnimacion(Timer_Callback dibujo,
 
     dibujoActual = dibujo;
     cuadro = 0;
+    cuadrosTotales = 0;
     continua = repetir;
     finalizada = false;
 
@@ -187,6 +217,8 @@ static void IniciarAnimacion(Timer_Callback dibujo,
 static void EvAnimacion(void)
 {
     cuadro++;
+    if (cuadrosTotales < 255)
+        cuadrosTotales++;
 
     if (continua)
         cuadro %= 16;
@@ -296,7 +328,8 @@ static void Fuegos(uint8_t paso, int fila)
 
 static void DibujarPlayer1Wins(void)
 {
-    int avance = 2 * (cuadro+1);
+    // Usa cuadrosTotales: el texto entra una sola vez y queda fijo aunque la animacion se repita
+    int avance = 2 * (cuadrosTotales+1);
 
     if (avance > 32)
         avance = 32;
@@ -311,13 +344,15 @@ static void DibujarPlayer1Wins(void)
 
 void Player1Wins(void)
 {
-    IniciarAnimacion(DibujarPlayer1Wins);
+    // Se repite hasta que la maquina general la detenga (pantalla de resultado)
+    IniciarAnimacion(DibujarPlayer1Wins, true);
 }
 
 
 static void DibujarPlayer2Wins(void)
 {
-    int avance = 2 * (cuadro+1);
+    // Usa cuadrosTotales: el texto entra una sola vez y queda fijo aunque la animacion se repita
+    int avance = 2 * (cuadrosTotales+1);
 
     if (avance > 32)
         avance = 32;
@@ -332,7 +367,8 @@ static void DibujarPlayer2Wins(void)
 
 void Player2Wins(void)
 {
-    IniciarAnimacion(DibujarPlayer2Wins);
+    // Se repite hasta que la maquina general la detenga (pantalla de resultado)
+    IniciarAnimacion(DibujarPlayer2Wins, true);
 }
 
 
@@ -347,7 +383,8 @@ static void DibujarYouWin(void)
 
 void YouWin(void)
 {
-    IniciarAnimacion(DibujarYouWin);
+    // Se repite hasta que la maquina general la detenga (la pantalla de resultado dura 10 s)
+    IniciarAnimacion(DibujarYouWin, true);
 }
 
 static const uint8_t caraNeutra[7] =
@@ -436,9 +473,23 @@ static void DibujarGameOver(void)
 
 void GameOver(void)
 {
-    IniciarAnimacion(DibujarGameOver);
+    // Se repite hasta que la maquina general la detenga (la pantalla de resultado dura 10 s)
+    IniciarAnimacion(DibujarGameOver, true);
 }
 
+
+static void DibujarEmpate(void)
+{
+    Centrar("EMPATE", 5);
+
+    brillo = Respirar(cuadro);
+}
+
+void Empate(void)
+{
+    // Se repite hasta que la maquina general la detenga (pantalla de resultado)
+    IniciarAnimacion(DibujarEmpate, true);
+}
 
 static void DibujarNewRecord(void)
 {
@@ -453,10 +504,15 @@ static void DibujarNewRecord(void)
 
 void NewRecord(void)
 {
-    IniciarAnimacion(DibujarNewRecord);
+    // Se repite hasta que la maquina general la detenga
+    IniciarAnimacion(DibujarNewRecord, true);
 }
 
 
+
+// Selector: 4 cajitas por hoja (una por modulo de arriba). Con 13 juegos hay 4 hojas:
+// 1-4, 5-8, 9-12 y 13 (la prueba del servo). Al pasar de una hoja a otra cambia sola.
+#define JUEGOS_POR_HOJA     4
 
 static uint8_t juegoQueRespira = 1;
 static uint8_t pasoSelector = 0;
@@ -470,7 +526,8 @@ static void EvBrilloSelector(void)
         15, 15, 13, 10, 7, 4, 2, 1
     };
 
-    if (!g_matriz.SetIntensidadModuloSuperior(juegoQueRespira - 1,
+    // Respira solo el modulo de la cajita elegida (0 a 3 dentro de la hoja)
+    if (!g_matriz.SetIntensidadModuloSuperior((juegoQueRespira - 1) % JUEGOS_POR_HOJA,
                                               niveles[pasoSelector]))
     {
         g_matrizLista = false;
@@ -482,7 +539,7 @@ static void EvBrilloSelector(void)
 
 void MostrarSelector(uint8_t juego)
 {
-    if (!AplicacionLista() || juego < 1 || juego > 4)
+    if (!AplicacionLista() || juego < 1 || juego > CANTIDAD_JUEGOS)
         return;
 
     DetenerAnimacion();
@@ -491,13 +548,27 @@ void MostrarSelector(uint8_t juego)
 
     g_matriz.Limpiar();
 
-    for (uint8_t i = 0; i < 4; i++)
+    uint8_t hoja = (juego - 1) / JUEGOS_POR_HOJA;
+
+    for (uint8_t i = 0; i < JUEGOS_POR_HOJA; i++)
     {
+        uint8_t numero = hoja * JUEGOS_POR_HOJA + i + 1;
+        if (numero > CANTIDAD_JUEGOS)
+            break;              // la ultima hoja puede tener menos de 4 cajitas
+
         int izquierda = 8 * i;
         int derecha = izquierda + 7;
-        char numero[] = {char('1' + i), '\0'};
+        char cifra[] = {char('0' + numero % 10), '\0'};
 
-        Texto(numero, 1, izquierda + 2);
+        // Del 10 en adelante no entran dos cifras en la cajita: el "1" de adelante va finito
+        if (numero < 10)
+            Texto(cifra, 1, izquierda + 2);
+        else
+        {
+            for (int f = 1; f <= 5; f++)
+                Pixel(f, izquierda + 2);
+            Texto(cifra, 1, izquierda + 4);
+        }
 
         // Cada número tiene su propio marco de 8x8.
         for (int c = izquierda; c <= derecha; c++)
@@ -512,7 +583,7 @@ void MostrarSelector(uint8_t juego)
             Pixel(f, derecha);
         }
     }
-    int columnaInicio = (juego - 1) * 8 + 2;
+    int columnaInicio = ((juego - 1) % JUEGOS_POR_HOJA) * 8 + 2;
 
     for (int c = columnaInicio; c < columnaInicio + 4; c++)
     {
@@ -530,6 +601,7 @@ void MostrarSelector(uint8_t juego)
 
     t_Animacion.TimerStart(1, EvBrilloSelector, Timer::DEC);
 }
+
 void SelectorJuego1(void)
 {
 	MostrarSelector(1);

@@ -1,13 +1,13 @@
 ==============================================================================
  TPO INFO 2 - CONEXIONES DEL HARDWARE  (proyecto R2002)
- Actualizado: 12/11/2026
+ Actualizado: 15/12/2026 (joysticks medidos con el tester, servo en P0_9)
 ==============================================================================
 
  Siguiendo la forma de trabajo de la catedra NO hay un archivo de pines:
  cada objeto se crea con sus pines en  src/2-aplicacion/inicializarInfotronic.cpp
  y se publica con "extern" en  inicializarInfotronic.h.
  Si se cambia una conexion, se cambia en inicializarInfotronic.cpp
- (y para los ejes analogicos tambien en la tabla de Adc.cpp, ver punto 2).
+ (y para los ejes analogicos tambien en la tabla de Adc.cpp, ver puntos 2 y 3).
 
 
 1) MATRIZ LED 16x32  (2 tiras de 8x32 = 8 MAX7219 encadenados, por SPI0)
@@ -41,63 +41,97 @@
      MATRIZ_ABAJO_GIRADA       0/1  la mitad de abajo se ve espejada o cabeza abajo
 
 
-2) JOYSTICK 1
+2) JOYSTICK 1  (JUGADOR 1)
 ------------------------------------------------------------------------------
-   PIN      SEÑAL                           CABLE      OBJETO
-    -       VCC(+5v)                        roj a blnc   -
-    -       GND                             negro        -
-   P0_19    SW (boton de la palanca)        blanco     g_swJoy1   (DigitalInputs)
-   P0_20    VRy  (ADC canal 6)              azul       g_adcJoy1Y (eje vertical)
-   P0_21    VRx  (ADC canal 5)              gris       g_adcJoy1X (eje horizontal)
-   P0_26    Pulsador derecho                naranja    g_derJoy1  (DigitalInputs)
-   P0_27    Pulsador izquierdo              verde      g_izqJoy1  (DigitalInputs)
+   En el control: la palanca a la IZQUIERDA y los dos botones a la DERECHA.
+
+   PIN      SEÑAL                           CABLE        OBJETO
+     -      VCC                             verde          -
+     -      GND                             naranja        -
+   P0_28    SW (boton de la palanca)        blanco       g_swJoy1   (DigitalInputs)
+   P0_23    VRx  eje horizontal (ADC 3)     azul         g_adcJoy1X
+   P0_22    VRy  eje vertical   (ADC 4)     gris         g_adcJoy1Y
+   P0_29    Pulsador izquierdo              negro        g_izqJoy1  (DigitalInputs)
+   P0_30    Pulsador derecho                rojo         g_derJoy1  (DigitalInputs)
 
    - La palanca completa es el objeto g_joy1 (clase Joystick, en
-     src/1-modulos/15-joystick). Recibe los dos Adc ya creados.
-   - Los canales del ADC de la catedra se habilitan a mano en la tabla
-     CanalesHabilitados de src/1-modulos/10-adc/Adc.cpp: ahi se pusieron en
-     true el canal 5 y el 6.
+     src/1-modulos/15-joystick). Recibe los dos Adc ya creados:
+        Joystick g_joy1( &g_adcJoy1X , &g_adcJoy1Y , true , false );
+     El tercer parametro invierte X y el cuarto invierte Y (true = invertido).
+   - P0_29 y P0_30: en src/1-modulos/02-gpio/Gpio.cpp la tabla IOCON_INDEX_PIO0
+     tenia un 0 para estos dos pines (el registro de P0_17) y su pull-up nunca
+     se configuraba. Se corrigio con los registros 50 y 51 (manual UM11029).
+
+
+3) JOYSTICK 2  (JUGADOR 2)
+------------------------------------------------------------------------------
+   En el control: los dos botones a la IZQUIERDA y la palanca a la DERECHA.
+
+   PIN      SEÑAL                           CABLE        OBJETO
+     -      VCC                             rojo a blanco  -
+     -      GND                             negro          -
+   P0_19    SW (boton de la palanca)        blanco       g_swJoy2   (DigitalInputs)
+   P0_21    VRx  eje horizontal (ADC 5)     gris         g_adcJoy2X
+   P0_20    VRy  eje vertical   (ADC 6)     azul         g_adcJoy2Y
+   P0_27    Pulsador izquierdo              verde        g_izqJoy2  (DigitalInputs)
+   P0_26    Pulsador derecho                naranja      g_derJoy2  (DigitalInputs)
+
+        Joystick g_joy2( &g_adcJoy2X , &g_adcJoy2Y , false , true );
+
+
+   PARA LOS DOS JOYSTICKS
    - SW y los pulsadores van entre el pin y GND, sin resistencia (pull-up
      interno). get() devuelve 1 mientras estan apretados. Antirrebote de 20 ms.
-   - El eje Y esta invertido y el X no. En inicializarInfotronic.cpp:
-        Joystick g_joy1( &g_adcJoy1X , &g_adcJoy1Y , false , true );
-     El tercer parametro invierte X y el cuarto invierte Y (true = invertido).
-   - Si los pulsadores no responden: el codigo espera que al apretar el pin
-     quede en 0 V (boton entre el pin y GND). Si es un MODULO de pulsador que da
-     3,3 V al apretar, en inicializarInfotronic.cpp cambiar
-        Gpio::PULLUP , Gpio::LOW   por   Gpio::PULLDOWN , Gpio::HIGH
-   - Al encender NO tocar la palanca: en ese momento se mide el centro.
-
-
-3) JOYSTICK 2
-------------------------------------------------------------------------------
-   PIN      SEÑAL                           CABLE      OBJETO
-     -      VCC(+5v)                        verde        -
-     -      GND                             naranja      -   
-   P0_28    SW (boton de la palanca)        blanco     g_swJoy2   (DigitalInputs)
-   P0_22    VRx  (ADC canal 4)              azul       g_adcJoy2Y (eje vertical)
-   P0_23    VRy  (ADC canal 3)              gris       g_adcJoy2X (eje horizontal)
-   P0_29    Pulsador derecho                negro      g_derJoy2  (DigitalInputs)
-   P0_30    Pulsador izquierdo              rojo      g_izqJoy2  (DigitalInputs)
-
-
-   - Los canales 3 y 4 se habilitaron en la tabla de Adc.cpp.
-   - Se saco g_out3, que usaba P0_30.
-   - Alimentacion y botones igual que el joystick 1 (5 V, botones a GND).
-   - Los ejes van en P0_22 y P0_23 porque son los unicos que quedaban con ADC.
-     Canales fijos del LPC845:
+   - Los canales del ADC se habilitan a mano en la tabla CanalesHabilitados de
+     src/1-modulos/10-adc/Adc.cpp: estan en true el 3, 4, 5 y 6 (y el 1, P0_6,
+     que no se usa). Canales fijos del LPC845:
         canal:  0=P0_7   1=P0_6   2=P0_14  3=P0_23  4=P0_22  5=P0_21
                 6=P0_20  7=P0_19  8=P0_18  9=P0_17  10=P0_13 11=P0_4
      NO usar para ejes: P0_4 (boton USER), P0_7 (potenciometro de la placa).
+   - Al encender NO tocar las palancas: en ese momento se mide el centro.
 
 
-4) SERVO  (FALTA)
+4) ALIMENTACION
 ------------------------------------------------------------------------------
-   Motor que se maneja con una senal PWM. Todavia no tiene pin ni codigo.
-   La salida PWM se puede poner en cualquier pin digital libre.
+   - La LPC845 se alimenta solo por el USB de la PC (el mismo cable de la UART).
+   - La matriz, los joysticks y el servo se alimentan con una fuente externa
+     de 5 V / 2 A.
+   - El GND de la fuente y el GND de la placa TIENEN que estar unidos: si no,
+     las senales no tienen una referencia comun y nada funciona bien.
+   - CUIDADO: los ejes de los joysticks son potenciometros. Alimentados con
+     5 V, en los extremos le mandan casi 5 V a las entradas analogicas, y el
+     ADC del LPC845 mide hasta 3,3 V. Conviene alimentar SOLO los VCC de los
+     joysticks desde el pin de 3,3 V de la placa (los botones no cambian).
 
 
-5) COMUNICACION CON LA PC (Qt)
+5) SERVO
+------------------------------------------------------------------------------
+   Es el premio: gira y abre la tapa que suelta los caramelos.
+
+   Servo: TowerPro SG90 (9 g, 180 grados, pulsos de 500 a 2400 us cada 20 ms).
+
+   PIN      SEÑAL                           CABLE      OBJETO
+   P0_9     Senal PWM (CTIMER0 MAT0)        naranja    g_servo  (clase Servo, src/1-modulos/18-ServoMotor)
+     -      VCC (+5 V de la fuente)         rojo         -
+     -      GND (fuente y placa unidos)     marron       -
+
+   - Se crea con el rango del SG90:  Servo g_servo( 0 , 9 , 500 , 2400 , 180 );
+     (con los valores por defecto de la clase, 1000 a 2000 us, se mueve mucho menos)
+
+   - En la LPC845-BRK el pin esta en la posicion 18 del conector (rotulado PIO0_9).
+   - El reloj de la placa NO usa cristal externo (el PLL arranca del oscilador
+     interno), por eso P0_9 queda libre para el servo.
+   - Se inicializa en InicializarInfotronic() con g_servo.inicializar( 24000000UL ).
+   - Se mueve con g_servo.setPosicion( grados , milisegundos ): manda una tanda
+     de pulsos (uno cada 20 ms). Si todavia esta mandando la anterior devuelve false.
+   - Ningun juego lo mueve, salvo el 13 (PRUEBA DEL SERVO): joystick 1 a la
+     derecha gira en sentido horario, a la izquierda antihorario, la palanca sale.
+     Si gira al reves, cambiar SENTIDO_INVERTIDO en
+     src/2-aplicacion/Juegos/PruebaServo/maquinaPruebaServo.cpp
+   - La carpeta 18-ServoMotor se agrego a los include paths del proyecto (.cproject).
+
+
+6) COMUNICACION CON LA PC (Qt)
 ------------------------------------------------------------------------------
 
    - En Windows: Administrador de dispositivos -> Puertos (COM y LPT). Ahi
@@ -106,19 +140,61 @@
    - Un puerto COM lo puede abrir UN solo programa a la vez: si esta abierta
      la terminal de MCUXpresso, Qt no se puede conectar (y vicebersa).
 
-   Cada 2 decimas de segundo la placa manda una linea de texto:
+   Qt NO calcula nada: solo muestra lo que le manda la placa. La placa manda
+   una trama cada 5 decimas segun el estado de la maquina general
+   (src/2-aplicacion/MdeGeneral.cpp, funcion EvPC). La arma la clase
+   QTcreator (src/1-modulos/17-QTcreator). Cada trama termina con \r\n.
 
-        #JOY,x1,y1,sw1,izq1,der1,x2,y2,sw2,izq2,der2$
+   Formato: empieza con '#', sigue una LETRA (tipo) y los datos en ASCII de
+   ancho fijo (con ceros a la izquierda), y termina con '$'.
 
-   x , y         palanca, 0 a 4095 (~2048 con la palanca suelta).
-                 Ya vienen corregidos: x crece hacia la DERECHA e y crece
-                 hacia ARRIBA (con la inversion de ejes aplicada).
-   sw, izq, der  botones: 1 = apretado, 0 = suelto.
-   1 / 2         joystick 1 / joystick 2.
+   TRAMA                 CUANDO                      QT MUESTRA
+   #M00$                 ESPERANDO (PRESS TO START)  Pantalla de inicio
+   #M01$ .. #M13$        SELECCIONANDO               Menu con el juego marcado
+   trama del juego       JUGANDO y RESULTADO         Pantalla del juego o resultado
 
-   Se manda un salto de linea cada que terminar un periodo
+   Numeros de los juegos (enum juegos en src/2-aplicacion/MdeGeneral.h):
+      01 viborita   02 pong      03 caritas   04 pintar
+      05 tron       06 duelo     07 cinchada  08 ta-te-ti
+      09 rompe muro 10 flappy    11 dino      12 simon dice
+      13 prueba del servo (no tiene trama propia: mientras se prueba la placa
+         sigue mandando #M13$ y Qt queda en el menu con el 13 marcado)
 
-   Ejemplo (joystick 1 a la derecha con el SW apretado, joystick 2 suelto):
-        #JOY,4095,2048,1,0,0,2048,2048,0,0,0$
-  
+   El primer digito de cada trama de juego (e) es el estado:
+      0  jugando
+      5  preparando (cuenta regresiva, "LISTOS" del duelo, flappy esperando)
+      Juegos de a uno:  1 gano, 2 perdio, 3 abandono, 4 nuevo record
+      Juegos de a dos:  1 gano el jugador 1, 2 gano el jugador 2, 3 empate
+   Con 0 o 5 Qt muestra la pantalla del juego; con otro valor, el resultado.
 
+   JUEGO        TRAMA                    CAMPOS (todos con ancho fijo)
+   viborita     #S e ppp mmm ttt $       puntaje (= manzanas x 10), manzanas, tiempo
+   pong         #P e v a b ttt $         velocidad (1 a 8), puntos J1, puntos J2, tiempo
+   caritas      #C e aaa bbb ttt $       % completado J1, % completado J2, tiempo
+   pintar       #D e ttt $               tiempo (e = 0 dibujando, 1 termino el dibujo)
+   tron         #T e ttt $               tiempo
+   duelo        #U e f $                 f = 1 si el que perdio apreto antes de la senal
+   cinchada     #G e pp ttt $            posicion del nudo + 12 (00 = lado J1, 12 = medio,
+                                         24 = lado J2), tiempo
+   ta-te-ti     #X e j ccccccccc $       turno (1 o 2), las 9 casillas por filas
+                                         (0 vacia, 1 X del jugador 1, 2 O del jugador 2)
+   rompe muro   #R e lll v rrr ttt $     ladrillos rotos, vidas, record, tiempo
+   flappy       #F e ppp rrr ttt $       tubos, record, tiempo
+   dino         #N e ppp rrr ttt $       cactus, record, tiempo
+   simon dice   #I e f ppp rrr $         f = 1 si le toca repetir al jugador, nivel, record
+
+   ttt = segundos de partida (000 a 999); Qt los muestra como m:ss.
+   Si un numero no entra en su ancho se manda el maximo (9, 99 o 999).
+   Ejemplos: #S0045012087$  #P0321045$  #X01102000001$  #U21$
+   Las tramas de juego las arma EnviarJuegoQt() en MdeGeneral.cpp con
+   QTcreator::EnviarJuego() (la viborita usa EnviarSerpiente()).
+
+   TRAZOS DE PINTAR: ademas de #D cada 5 decimas, mientras se dibuja la
+   placa manda una trama por cada pixel que cambia, en el momento:
+      #L a ff cc $     a = 1 pinto / 0 borro, ff = fila (00-15),
+                       cc = columna (00-31)
+   Qt los dibuja en el lienzo y los guarda en orden. Cuando llega #D1...$
+   (termino), Qt borra el lienzo y repite el dibujo trazo por trazo (dura
+   unos 6 segundos) mientras la placa esta en RESULTADO. Los trazos los
+   guarda maquinaDibujo.cpp en una cola y los saca MdeGeneral con
+   SacarTrazo() -> EnviarTrazoQt().

@@ -18,6 +18,10 @@ void YouWin(void);
 void YouLose(void);
 void GameOver(void);
 void NewRecord(void);
+void Empate(void);
+
+// Escribe un texto centrado en la matriz (no limpia ni actualiza: eso lo hace quien la llama)
+void EscribirCentrado(const char *texto, int fila);
 
 // Control de animaciones
 void DetenerAnimacion(void);

@@ -4,19 +4,70 @@
 #include "Viborita/maquinaViborita.h"
 #include "Dibujos/maquinaDibujo.h"
 #include "Pong/maquinaPong.h"
-#include "C:\Users\User\Git-REPOS\Trabajo-Practico-Obligatorio\src\1-modulos\16-MAX7219\MAX7219.h"
+#include "Caritas/maquinaCaritas.h"
+#include "Juegos/utilJuegos.h"
+#include "Juegos/Tron/maquinaTron.h"
+#include "Juegos/Duelo/maquinaDuelo.h"
+#include "Juegos/Cinchada/maquinaCinchada.h"
+#include "Juegos/Tateti/maquinaTateti.h"
+#include "Juegos/Muro/maquinaMuro.h"
+#include "Juegos/Flappy/maquinaFlappy.h"
+#include "Juegos/Dino/maquinaDino.h"
+#include "Juegos/Simon/maquinaSimon.h"
+#include "Juegos/PruebaServo/maquinaPruebaServo.h"
+#include "MAX7219.h"
 enum estadosGeneral { ESPERANDO, SELECCIONANDO, JUGANDO, RESULTADO };
 static estadosGeneral estado = ESPERANDO;
-enum estadosJuegos { VIBORITA = 1, PONG, DIBUJAR_CARITAS, PINTAR };
+// La lista de juegos (enum juegos) esta en MdeGeneral.h
 static uint8_t juegoSeleccionado;
 bool movimientoHabilitado;
 bool confirmarHabilitado;
 void comenzar(void);
 void comenzarR(void);
-static uint8_t recordVib = 0;
+static uint16_t record[CANTIDAD_JUEGOS + 1];   // mejor puntaje de cada juego de a uno
 Timer esperaperder(Timer::SEG, comenzar);
 Timer esperaRecord(Timer::SEG, comenzarR);
-bool estadoPintar;
+
+// Cuanto dura la pantalla de resultado (perdiste / ganaste / record) antes de volver al menu.
+// Apretando cualquier boton se vuelve antes.
+static const uint32_t TIEMPO_RESULTADO = 10;   // segundos
+static const uint32_t TIEMPO_CARTEL_RECORD = 3; // segundos que se ve NEW RECORD antes de GAME OVER
+// Los primeros segundos del resultado no se acepta el boton (en las caritas
+// los jugadores siguen apretando cuando termina y se saltearian el festejo)
+static const uint8_t TIEMPO_MINIMO_RESULTADO = 2;  // segundos
+static uint8_t segundosEnResultado = 0;
+
+// ---------------------------------------------------------------------------
+// COMUNICACION CON QT
+// Cada medio segundo se manda a la PC una trama segun el estado (ver CONEXIONES.txt):
+//   ESPERANDO      -> #M00$
+//   SELECCIONANDO  -> #M01$ .. #M13$  (juego marcado)
+//   cada juego     -> su propia trama (ver la tabla en CONEXIONES.txt)
+// ---------------------------------------------------------------------------
+
+// Estado de la partida que se le manda a Qt (primer digito de la trama de cada juego).
+// Juegos de a uno: 1 gano, 2 perdio, 4 record. Juegos de a dos: 1 gano J1, 2 gano J2, 3 empate.
+enum estadosQt
+{
+    QT_JUGANDO = 0,
+    QT_GANO = 1, QT_PERDIO = 2, QT_ABANDONO = 3, QT_RECORD = 4,     // de a uno
+    QT_GANO_J1 = 1, QT_GANO_J2 = 2, QT_EMPATE = 3,                  // de a dos
+    QT_PREPARANDO = 5       // cuenta regresiva, "LISTOS" del duelo o esperando la primera apretada
+};
+
+// Cuantos puntos vale cada manzana (Qt muestra puntaje y manzanas por separado)
+static const uint16_t PUNTOS_POR_MANZANA = 10;
+
+static void EvPC(void);
+static void EvSegundo(void);
+static void EnviarTrazoQt(const Trazo &trazo);
+
+static Timer t_PC(Timer::DEC, EvPC);             // envio a Qt, cada 5 decimas
+static Timer t_Segundo(Timer::SEG, EvSegundo);   // reloj de la partida, cada 1 segundo
+
+static uint16_t tiempoPartida = 0;               // segundos que lleva la partida actual
+static uint8_t resultadoQt = QT_JUGANDO;         // como termino la ultima partida
+static uint8_t estadoJuegoQt = QT_JUGANDO;       // mientras se juega: jugando o preparando
 
 static void entrarAlSelector()
 {
@@ -26,10 +77,123 @@ static void entrarAlSelector()
     estado = SELECCIONANDO;
 }
 
+// Pasa a la pantalla de resultado. El timer que la termina lo arranca quien la llama.
+static void entrarAResultado()
+{
+    confirmarHabilitado = false;
+    segundosEnResultado = 0;
+    estado = RESULTADO;
+}
+
+// ---------------------------------------------------------------------------
+// COMO EMPIEZA Y COMO TERMINA CADA JUEGO
+// ---------------------------------------------------------------------------
+
+static void iniciarJuego()
+{
+    tiempoPartida = 0;          // empieza una partida nueva: el reloj vuelve a 0
+    resultadoQt = QT_JUGANDO;
+    estadoJuegoQt = QT_JUGANDO;
+    DetenerAnimacion();
+
+    switch (juegoSeleccionado)
+    {
+        case VIBORITA:        IniciarViborita();   break;
+        case PONG:            IniciarPong();       break;
+        case DIBUJAR_CARITAS: IniciarCaritas();    break;
+        case PINTAR:          IniciarDibujo();     break;
+        case TRON:            IniciarTron();       break;
+        case DUELO:           IniciarDuelo();      break;
+        case CINCHADA:        IniciarCinchada();   break;
+        case TATETI:          IniciarTateti();     break;
+        case MURO:            IniciarMuro();       break;
+        case FLAPPY:          IniciarFlappy();     break;
+        case DINO:            IniciarDino();       break;
+        case SIMON:           IniciarSimon();      break;
+        case PRUEBA_SERVO:    IniciarPruebaServo(); break;
+    }
+
+    estado = JUGANDO;
+}
+
+// Perdio en un juego de a uno: si supero el record de ese juego muestra NEW RECORD,
+// si no GAME OVER
+static void terminarSolo(uint16_t puntaje)
+{
+    if (puntaje > record[juegoSeleccionado])
+    {
+        record[juegoSeleccionado] = puntaje;
+        resultadoQt = QT_RECORD;
+        NewRecord();
+        esperaRecord.TimerStart(TIEMPO_CARTEL_RECORD);
+    }
+    else
+    {
+        resultadoQt = QT_PERDIO;
+        GameOver();
+        esperaperder.TimerStart(TIEMPO_RESULTADO);
+    }
+    entrarAResultado();
+}
+
+// Gano un juego de a uno (viborita llena, muro roto, simon completo)
+static void terminarGanado(uint16_t puntaje)
+{
+    if (puntaje > record[juegoSeleccionado])
+        record[juegoSeleccionado] = puntaje;
+
+    resultadoQt = QT_GANO;
+    YouWin();
+    esperaperder.TimerStart(TIEMPO_RESULTADO);
+    entrarAResultado();
+}
+
+// Termino un juego de a dos: ganador 1 o 2, o 0 si fue empate
+static void terminarDeADos(uint8_t ganador)
+{
+    resultadoQt = (ganador == 0) ? QT_EMPATE : ganador;
+
+    if (ganador == 1)
+        Player1Wins();
+    else if (ganador == 2)
+        Player2Wins();
+    else
+        Empate();
+
+    esperaperder.TimerStart(TIEMPO_RESULTADO);
+    entrarAResultado();
+}
+
+// Termino el dibujo: queda en la matriz durante la pantalla de resultado
+// (mientras tanto Qt lo repite paso a paso)
+static void terminarDibujo()
+{
+    resultadoQt = QT_GANO;      // en pintar, 1 = dibujo terminado
+    esperaperder.TimerStart(TIEMPO_RESULTADO);
+    entrarAResultado();
+}
+
+// Fallo la matriz: se muestra el resultado (sin animacion) y se vuelve al menu
+static void terminarPorError()
+{
+    resultadoQt = QT_PERDIO;
+    esperaperder.TimerStart(TIEMPO_RESULTADO);
+    entrarAResultado();
+}
+
+void InicializarMdeGeneral(void)
+{
+    t_PC.TimerStart(5);         // 5 decimas
+    t_Segundo.TimerStart(1);    // 1 segundo
+}
+
 void MdeGeneral(void)
 {
     esperaperder.TmrEvent();
     esperaRecord.TmrEvent();
+    t_PC.TmrEvent();
+    t_Segundo.TmrEvent();
+    MezclarAzar();      // los juegos con azar dependen de cuanto tarda la gente en apretar
 
     switch (estado)
     {
@@ -50,23 +214,7 @@ void MdeGeneral(void)
             if (confirmarHabilitado && botonApretado)
             {
                 confirmarHabilitado = false;
-                if (juegoSeleccionado == VIBORITA)
-                {
-                    DetenerAnimacion();
-                    IniciarViborita();
-                    estado = JUGANDO;
-                }
-                if (juegoSeleccionado == PINTAR)
-                {
-                    DetenerAnimacion();
-                    g_matriz.Limpiar();
-                    estado = JUGANDO;
-                }
-                if (juegoSeleccionado == PONG)
-                {
-                    IniciarPong();
-                    estado = JUGANDO;
-                }
+                iniciarJuego();
                 break;
             }
 
@@ -76,7 +224,7 @@ void MdeGeneral(void)
             if (movimientoHabilitado && direccion == Joystick::DERECHA)
             {
                 movimientoHabilitado = false;
-                if (juegoSeleccionado < PINTAR)
+                if (juegoSeleccionado < CANTIDAD_JUEGOS)
                     MostrarSelector(++juegoSeleccionado);
             }
             else if (movimientoHabilitado && direccion == Joystick::IZQUIERDA)
@@ -89,61 +237,358 @@ void MdeGeneral(void)
         }
 
         case JUGANDO:
-            if (juegoSeleccionado == VIBORITA)
+            switch (juegoSeleccionado)
             {
-                EstadoViborita resultado = MaquinaViborita();
-                if (resultado == VIBORITA_PERDIDA)
+                case VIBORITA:
                 {
-                    if (viboritaScore() > recordVib)
-                    {
-                        recordVib = viboritaScore();
-                        NewRecord();
-                        esperaRecord.TimerStart(3);
-                    }
-                    else
-                    {
-                        GameOver();
-                        esperaperder.TimerStart(3);
-                    }
-                    estado = RESULTADO;
+                    EstadoViborita resultado = MaquinaViborita();
+                    if (resultado == VIBORITA_PERDIDA)
+                        terminarSolo(viboritaScore());
+                    else if (resultado == VIBORITA_GANADA)
+                        terminarGanado(viboritaScore());
+                    else if (resultado == VIBORITA_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
                 }
-                else if (resultado == VIBORITA_GANADA)
+
+                case PONG:
                 {
-                    YouWin();
-                    esperaperder.TimerStart(2);
-                    estado = RESULTADO;
+                    EstadoPong resultado = MaquinaPong();
+                    // Durante el festejo del pong, a Qt se le manda quien gano
+                    if (resultado == PONG_FESTEJO)
+                        estadoJuegoQt = (PuntosPong(0) > PuntosPong(1)) ? QT_GANO_J1 : QT_GANO_J2;
+                    // El pong muestra su propio festejo y vuelve directo al selector.
+                    // Si falla la matriz tambien vuelve (antes quedaba trabado en JUGANDO)
+                    if (resultado == PONG_GANO_1 || resultado == PONG_GANO_2 || resultado == PONG_ERROR_MATRIZ)
+                        entrarAlSelector();
+                    break;
                 }
-                else if (resultado == VIBORITA_ERROR_MATRIZ)
-                    estado = RESULTADO;
-            }
-            if (juegoSeleccionado == PINTAR)
-            {
-                estadoPintar = iniciarDibujo();
-                if (estadoPintar == false)
-                    estado = ESPERANDO;
-            }
-            if (juegoSeleccionado == PONG)
-            {
-                EstadoPong resultado = MaquinaPong();
-                if (resultado == PONG_GANO_1 || resultado == PONG_GANO_2)
-                    entrarAlSelector();
+
+                case DIBUJAR_CARITAS:
+                {
+                    EstadoCaritas resultado = MaquinaCaritas();
+                    estadoJuegoQt = (resultado == CARITAS_CUENTA_REGRESIVA) ? QT_PREPARANDO : QT_JUGANDO;
+                    if (resultado == CARITAS_GANO_1)
+                        terminarDeADos(1);
+                    else if (resultado == CARITAS_GANO_2)
+                        terminarDeADos(2);
+                    else if (resultado == CARITAS_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case PINTAR:
+                {
+                    EstadoDibujo resultado = MaquinaDibujo();
+
+                    // Cada pixel pintado o borrado se le manda a Qt enseguida, en orden
+                    Trazo trazo;
+                    while (SacarTrazo(trazo))
+                        EnviarTrazoQt(trazo);
+
+                    if (resultado == DIBUJO_TERMINADO)
+                        terminarDibujo();
+                    else if (resultado == DIBUJO_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case TRON:
+                {
+                    EstadoTron resultado = MaquinaTron();
+                    estadoJuegoQt = (resultado == TRON_CUENTA_REGRESIVA) ? QT_PREPARANDO : QT_JUGANDO;
+                    if (resultado == TRON_GANO_1)
+                        terminarDeADos(1);
+                    else if (resultado == TRON_GANO_2)
+                        terminarDeADos(2);
+                    else if (resultado == TRON_EMPATE)
+                        terminarDeADos(0);
+                    else if (resultado == TRON_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case DUELO:
+                {
+                    EstadoDuelo resultado = MaquinaDuelo();
+                    estadoJuegoQt = (resultado == DUELO_ESPERANDO) ? QT_PREPARANDO : QT_JUGANDO;
+                    if (resultado == DUELO_GANO_1)
+                        terminarDeADos(1);
+                    else if (resultado == DUELO_GANO_2)
+                        terminarDeADos(2);
+                    else if (resultado == DUELO_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case CINCHADA:
+                {
+                    EstadoCinchada resultado = MaquinaCinchada();
+                    estadoJuegoQt = (resultado == CINCHADA_CUENTA_REGRESIVA) ? QT_PREPARANDO : QT_JUGANDO;
+                    if (resultado == CINCHADA_GANO_1)
+                        terminarDeADos(1);
+                    else if (resultado == CINCHADA_GANO_2)
+                        terminarDeADos(2);
+                    else if (resultado == CINCHADA_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case TATETI:
+                {
+                    EstadoTateti resultado = MaquinaTateti();
+                    if (resultado == TATETI_GANO_1)
+                        terminarDeADos(1);
+                    else if (resultado == TATETI_GANO_2)
+                        terminarDeADos(2);
+                    else if (resultado == TATETI_EMPATE)
+                        terminarDeADos(0);
+                    else if (resultado == TATETI_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case MURO:
+                {
+                    EstadoMuro resultado = MaquinaMuro();
+                    if (resultado == MURO_PERDIDA)
+                        terminarSolo(PuntajeMuro());
+                    else if (resultado == MURO_GANADA)
+                        terminarGanado(PuntajeMuro());
+                    else if (resultado == MURO_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case FLAPPY:
+                {
+                    EstadoFlappy resultado = MaquinaFlappy();
+                    estadoJuegoQt = (resultado == FLAPPY_ESPERANDO) ? QT_PREPARANDO : QT_JUGANDO;
+                    if (resultado == FLAPPY_PERDIDA)
+                        terminarSolo(PuntajeFlappy());
+                    else if (resultado == FLAPPY_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case DINO:
+                {
+                    EstadoDino resultado = MaquinaDino();
+                    if (resultado == DINO_PERDIDA)
+                        terminarSolo(PuntajeDino());
+                    else if (resultado == DINO_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case SIMON:
+                {
+                    EstadoSimon resultado = MaquinaSimon();
+                    if (resultado == SIMON_PERDIDA)
+                        terminarSolo(PuntajeSimon());
+                    else if (resultado == SIMON_GANADA)
+                        terminarGanado(PuntajeSimon());
+                    else if (resultado == SIMON_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
+
+                case PRUEBA_SERVO:
+                {
+                    // Es solo una prueba: con la palanca se vuelve directo al selector
+                    EstadoPruebaServo resultado = MaquinaPruebaServo();
+                    if (resultado == PRUEBA_SERVO_SALIR)
+                        entrarAlSelector();
+                    else if (resultado == PRUEBA_SERVO_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
             }
             break;
 
         case RESULTADO:
+        {
+            // Se sale esperando TIEMPO_RESULTADO (lo hace el timer) o apretando un boton.
+            // Igual que en el selector: primero hay que soltar el boton, asi un boton que
+            // ya estaba apretado al perder no saltea la pantalla sin querer.
+            bool botonApretado = g_swJoy1.get() || g_derJoy1.get() || g_izqJoy1.get();
+            if (!botonApretado && segundosEnResultado >= TIEMPO_MINIMO_RESULTADO)
+                confirmarHabilitado = true;
+            if (confirmarHabilitado && botonApretado)
+            {
+                esperaperder.TimerStop();
+                esperaRecord.TimerStop();
+                comenzar();
+            }
             break;
+        }
     }
 }
 
+// Termina la pantalla de resultado: vuelve al menu de juegos con el ultimo juego marcado
 void comenzar(void)
 {
     DetenerAnimacion();
-    estado = ESPERANDO;
+    entrarAlSelector();
 }
 
+// Despues del cartel de NEW RECORD se muestra GAME OVER el resto del tiempo
 void comenzarR(void)
 {
     DetenerAnimacion();
     GameOver();
-    esperaperder.TimerStart(3);
+    esperaperder.TimerStart(TIEMPO_RESULTADO - TIEMPO_CARTEL_RECORD);
+}
+
+// ---------------------------------------------------------------------------
+// COMUNICACION CON QT
+// ---------------------------------------------------------------------------
+
+// Arma y manda la trama del juego actual (ver la tabla en CONEXIONES.txt).
+// "e" es el estado: jugando, preparando o como termino.
+static void EnviarJuegoQt(uint8_t e)
+{
+    uint16_t t = tiempoPartida;
+    uint16_t r = record[juegoSeleccionado];
+
+    switch (juegoSeleccionado)
+    {
+        case VIBORITA:
+        {
+            uint16_t manzanas = viboritaScore();
+            g_pc.EnviarSerpiente(e, manzanas * PUNTOS_POR_MANZANA, manzanas, t);
+            break;
+        }
+        case PONG:      // #P e v a b ttt$   velocidad, puntos J1, puntos J2, tiempo
+        {
+            const uint16_t v[] = { e, (uint16_t)NivelPong(), (uint16_t)PuntosPong(0), (uint16_t)PuntosPong(1), t };
+            const uint8_t  a[] = { 1, 1, 1, 1, 3 };
+            g_pc.EnviarJuego('P', v, a, 5);
+            break;
+        }
+        case DIBUJAR_CARITAS:   // #C e aaa bbb ttt$   porcentaje J1, porcentaje J2, tiempo
+        {
+            const uint16_t v[] = { e, PorcentajeCaritas(0), PorcentajeCaritas(1), t };
+            const uint8_t  a[] = { 1, 3, 3, 3 };
+            g_pc.EnviarJuego('C', v, a, 4);
+            break;
+        }
+        case PINTAR:    // #D e ttt$   (e = 1: termino el dibujo). Los trazos van aparte: #L$
+        {
+            const uint16_t v[] = { e, t };
+            const uint8_t  a[] = { 1, 3 };
+            g_pc.EnviarJuego('D', v, a, 2);
+            break;
+        }
+        case TRON:      // #T e ttt$
+        {
+            const uint16_t v[] = { e, t };
+            const uint8_t  a[] = { 1, 3 };
+            g_pc.EnviarJuego('T', v, a, 2);
+            break;
+        }
+        case DUELO:     // #U e f$   f = 1 si alguien se adelanto
+        {
+            const uint16_t v[] = { e, (uint16_t)(SalidaEnFalsoDuelo() ? 1 : 0) };
+            const uint8_t  a[] = { 1, 1 };
+            g_pc.EnviarJuego('U', v, a, 2);
+            break;
+        }
+        case CINCHADA:  // #G e pp ttt$   pp = posicion del nudo + 12 (00 a 24, 12 = medio)
+        {
+            const uint16_t v[] = { e, (uint16_t)(PosicionCinchada() + 12), t };
+            const uint8_t  a[] = { 1, 2, 3 };
+            g_pc.EnviarJuego('G', v, a, 3);
+            break;
+        }
+        case TATETI:    // #X e j ccccccccc$   turno y las 9 casillas (0 vacia, 1 X, 2 O)
+        {
+            uint16_t v[11];
+            uint8_t  a[11];
+            v[0] = e;
+            v[1] = TurnoTateti();
+            for (int i = 0; i < 9; i++)
+                v[2 + i] = CasillaTateti(i / 3, i % 3);
+            for (int i = 0; i < 11; i++)
+                a[i] = 1;
+            g_pc.EnviarJuego('X', v, a, 11);
+            break;
+        }
+        case MURO:      // #R e lll v rrr ttt$   ladrillos rotos, vidas, record, tiempo
+        {
+            const uint16_t v[] = { e, PuntajeMuro(), VidasMuro(), r, t };
+            const uint8_t  a[] = { 1, 3, 1, 3, 3 };
+            g_pc.EnviarJuego('R', v, a, 5);
+            break;
+        }
+        case FLAPPY:    // #F e ppp rrr ttt$
+        {
+            const uint16_t v[] = { e, PuntajeFlappy(), r, t };
+            const uint8_t  a[] = { 1, 3, 3, 3 };
+            g_pc.EnviarJuego('F', v, a, 4);
+            break;
+        }
+        case DINO:      // #N e ppp rrr ttt$
+        {
+            const uint16_t v[] = { e, PuntajeDino(), r, t };
+            const uint8_t  a[] = { 1, 3, 3, 3 };
+            g_pc.EnviarJuego('N', v, a, 4);
+            break;
+        }
+        case SIMON:     // #I e f ppp rrr$   f = 1 si le toca repetir al jugador
+        {
+            const uint16_t v[] = { e, (uint16_t)(TurnoJugadorSimon() ? 1 : 0), PuntajeSimon(), r };
+            const uint8_t  a[] = { 1, 1, 3, 3 };
+            g_pc.EnviarJuego('I', v, a, 4);
+            break;
+        }
+        case PRUEBA_SERVO:  // no tiene pantalla propia: Qt sigue mostrando el menu con el 13 marcado
+            g_pc.EnviarMenu(PRUEBA_SERVO);
+            break;
+    }
+}
+
+// Un trazo del dibujo: #L a ff cc$   a = 1 pinto / 0 borro, fila, columna
+static void EnviarTrazoQt(const Trazo &trazo)
+{
+    const uint16_t v[] = { trazo.accion, trazo.fila, trazo.columna };
+    const uint8_t  a[] = { 1, 2, 2 };
+    g_pc.EnviarJuego('L', v, a, 3);
+}
+
+// Cada 5 decimas: le avisa a Qt en que estado esta la maquina general
+static void EvPC(void)
+{
+    t_PC.TimerStart(5);     // se vuelve a llamar dentro de medio segundo
+
+    switch (estado)
+    {
+        case ESPERANDO:
+            g_pc.EnviarMenu(0);                     // pantalla de PRESS TO START
+            break;
+
+        case SELECCIONANDO:
+            g_pc.EnviarMenu(juegoSeleccionado);     // juego marcado en el menu
+            break;
+
+        case JUGANDO:
+            EnviarJuegoQt(estadoJuegoQt);           // jugando o preparando
+            break;
+
+        case RESULTADO:
+            EnviarJuegoQt(resultadoQt);             // como termino
+            break;
+    }
+}
+
+// Cada 1 segundo: mientras se juega, suma un segundo al reloj de la partida
+static void EvSegundo(void)
+{
+    t_Segundo.TimerStart(1);
+
+    if (estado == JUGANDO && tiempoPartida < 999)
+        tiempoPartida++;
+
+    if (estado == RESULTADO && segundosEnResultado < 255)
+        segundosEnResultado++;
 }

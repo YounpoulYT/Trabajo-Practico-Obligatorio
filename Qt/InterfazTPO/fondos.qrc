@@ -1,0 +1,19 @@
+<RCC>
+    <qresource prefix="/">
+        <file>fondos/inicio.jpg</file>
+        <file>fondos/menu.jpg</file>
+        <file>fondos/resultado.jpg</file>
+        <file>fondos/viborita.jpg</file>
+        <file>fondos/pong.jpg</file>
+        <file>fondos/caritas.jpg</file>
+        <file>fondos/pintar.jpg</file>
+        <file>fondos/tron.jpg</file>
+        <file>fondos/duelo.jpg</file>
+        <file>fondos/cinchada.jpg</file>
+        <file>fondos/tateti.jpg</file>
+        <file>fondos/muro.jpg</file>
+        <file>fondos/flappy.jpg</file>
+        <file>fondos/dino.jpg</file>
+        <file>fondos/simon.jpg</file>
+    </qresource>
+</RCC>

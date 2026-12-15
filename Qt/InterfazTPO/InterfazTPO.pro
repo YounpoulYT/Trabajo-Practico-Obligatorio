@@ -7,14 +7,24 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    animaciones.cpp \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    pantallaled.cpp \
+    pantallasconfondo.cpp
 
 HEADERS += \
-    mainwindow.h
+    animaciones.h \
+    mainwindow.h \
+    pantallaled.h \
+    pantallasconfondo.h
 
 FORMS += \
     mainwindow.ui
+
+# Imagenes de fondo de cada pantalla (quedan adentro del .exe)
+RESOURCES += \
+    fondos.qrc
 
 TRANSLATIONS += \
     InterfazTPO_es_AR.ts
