@@ -8,7 +8,7 @@ namespace
     constexpr uint16_t POSICION_MAXIMA = 180;   // grados de recorrido del servo
     constexpr uint16_t POSICION_INICIAL = 90;   // arranca en el medio
     constexpr uint16_t PASO = 5;                // grados que gira por cada decima con el joystick empujado
-    constexpr uint16_t DURACION_MS = 100;       // largo de cada tanda de pulsos (5 pulsos de 20 ms)
+    constexpr uint16_t DURACION_MS = 100;       // tanda de pulsos que se manda en cada movimiento
 
     // Con la mayoria de los servos, mas grados (pulso mas largo) es girar en sentido ANTIHORARIO.
     // Por eso al ir a la derecha se le mandan menos grados. Si en el de ustedes gira al reves,
@@ -18,6 +18,7 @@ namespace
     Timer reloj;
     EstadoPruebaServo estado;
     uint16_t posicion;          // 0 = todo a la izquierda, 180 = todo a la derecha
+    bool hayQueMandar;          // la posicion cambio y todavia no se le mando al servo
     bool anteriorPalanca;
 
     // Grados que se le mandan al servo segun la posicion del joystick
@@ -57,11 +58,13 @@ namespace
         if (direccion == Joystick::DERECHA && posicion < POSICION_MAXIMA)
         {
             posicion = (posicion + PASO > POSICION_MAXIMA) ? POSICION_MAXIMA : posicion + PASO;
+            hayQueMandar = true;
             Dibujar();
         }
         else if (direccion == Joystick::IZQUIERDA && posicion > 0)
         {
             posicion = (posicion < PASO) ? 0 : posicion - PASO;
+            hayQueMandar = true;
             Dibujar();
         }
 
@@ -69,13 +72,15 @@ namespace
             reloj.TimerStart(1, Paso, Timer::DEC);
     }
 
-    // Un servo analogico como el SG90 solo hace fuerza mientras recibe pulsos. Por eso,
-    // durante la prueba, cada vez que termina una tanda se manda otra con la posicion actual:
-    // asi llega siempre a donde tiene que ir y se queda firme ahi.
+    // El servo recibe una tanda de pulsos por movimiento. Si todavia esta mandando la
+    // anterior, setPosicion devuelve false y se prueba de nuevo en la proxima vuelta.
     void MandarAlServo()
     {
-        if (!g_servo.activo())
-            g_servo.setPosicion(GradosServo(), DURACION_MS);
+        if (hayQueMandar && !g_servo.activo())
+        {
+            if (g_servo.setPosicion(GradosServo(), DURACION_MS))
+                hayQueMandar = false;
+        }
     }
 }
 
@@ -92,7 +97,8 @@ void IniciarPruebaServo(void)
     }
 
     estado = PRUEBA_SERVO_EN_CURSO;
-    posicion = POSICION_INICIAL;    // al entrar, el servo va al medio
+    posicion = POSICION_INICIAL;
+    hayQueMandar = true;        // al entrar, el servo va al medio
     Dibujar();
     reloj.TimerStart(1, Paso, Timer::DEC);
 }

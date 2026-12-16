@@ -108,15 +108,14 @@
 ------------------------------------------------------------------------------
    Es el premio: gira y abre la tapa que suelta los caramelos.
 
-   Servo: TowerPro SG90 (9 g, 180 grados, pulsos de 500 a 2400 us cada 20 ms).
+   Servo: TowerPro SG90.
 
    PIN      SEÑAL                           CABLE      OBJETO
    P0_9     Senal PWM (CTIMER0 MAT0)        naranja    g_servo  (clase Servo, src/1-modulos/18-ServoMotor)
      -      VCC (+5 V de la fuente)         rojo         -
      -      GND (fuente y placa unidos)     marron       -
 
-   - Se crea con el rango del SG90:  Servo g_servo( 0 , 9 , 500 , 2400 , 180 );
-     (con los valores por defecto de la clase, 1000 a 2000 us, se mueve mucho menos)
+   - Se crea con  Servo g_servo( 0 , 9 );  (rango por defecto de la clase: 1000 a 2000 us)
 
    - En la LPC845-BRK el pin esta en la posicion 18 del conector (rotulado PIO0_9).
    - El reloj de la placa NO usa cristal externo (el PLL arranca del oscilador

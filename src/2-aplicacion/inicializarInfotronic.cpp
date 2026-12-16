@@ -86,9 +86,7 @@ Gpio g_out2(Gpio::PORT1, 2, Gpio::PUSHPULL,
 // Senal en P0_9 (la salida MAT0 del CTIMER0 se pone en ese pin con la matriz de conmutacion).
 // El servo se alimenta con la fuente de 5 V; al micro solo va la senal (y el GND comun).
 
-// Servo TowerPro SG90: segun su hoja de datos, 0 grados = pulso de 500 us y 180 grados = 2400 us.
-// (Los valores por defecto de la clase, 1000 a 2000 us, le dan solo una parte del recorrido.)
-Servo g_servo(0, 9, 500, 2400, 180);
+Servo g_servo(0, 9);
 
 // UART
 
