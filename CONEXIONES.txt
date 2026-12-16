@@ -1,6 +1,6 @@
 ==============================================================================
  TPO INFO 2 - CONEXIONES DEL HARDWARE  (proyecto R2002)
- Actualizado: 15/12/2026 (joysticks medidos con el tester, servo en P0_9)
+ Actualizado: 16/12/2026 (joysticks medidos con el tester, servo en P0_9)
 ==============================================================================
 
  Siguiendo la forma de trabajo de la catedra NO hay un archivo de pines:
@@ -89,6 +89,11 @@
                 6=P0_20  7=P0_19  8=P0_18  9=P0_17  10=P0_13 11=P0_4
      NO usar para ejes: P0_4 (boton USER), P0_7 (potenciometro de la placa).
    - Al encender NO tocar las palancas: en ese momento se mide el centro.
+   - Para probar todo el hardware de los dos controles esta el juego 14
+     (src/2-aplicacion/Juegos/PruebaBotones). En la matriz se ven los dos
+     controles: el punto de cada palanca se mueve hacia donde se empuja, la
+     palanca apretada llena su cuadrado y cada boton se llena al apretarlo.
+     Se sale manteniendo la palanca del jugador 1 durante 2 segundos.
 
 
 4) ALIMENTACION
@@ -149,15 +154,16 @@
 
    TRAMA                 CUANDO                      QT MUESTRA
    #M00$                 ESPERANDO (PRESS TO START)  Pantalla de inicio
-   #M01$ .. #M13$        SELECCIONANDO               Menu con el juego marcado
+   #M01$ .. #M14$        SELECCIONANDO               Menu con el juego marcado
    trama del juego       JUGANDO y RESULTADO         Pantalla del juego o resultado
 
    Numeros de los juegos (enum juegos en src/2-aplicacion/MdeGeneral.h):
       01 viborita   02 pong      03 caritas   04 pintar
       05 tron       06 duelo     07 cinchada  08 ta-te-ti
       09 rompe muro 10 flappy    11 dino      12 simon dice
-      13 prueba del servo (no tiene trama propia: mientras se prueba la placa
-         sigue mandando #M13$ y Qt queda en el menu con el 13 marcado)
+      13 prueba del servo      14 prueba de joysticks y botones
+         (las pruebas no tienen trama propia: mientras se prueba, la placa sigue
+         mandando #M13$ o #M14$ y Qt queda en el menu con la prueba marcada)
 
    El primer digito de cada trama de juego (e) es el estado:
       0  jugando

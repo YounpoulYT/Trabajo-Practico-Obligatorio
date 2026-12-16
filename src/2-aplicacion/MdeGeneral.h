@@ -27,10 +27,11 @@ enum juegos
     FLAPPY,
     DINO,
     SIMON,
-    PRUEBA_SERVO        // 13: solo para probar el servo con el joystick 1
+    PRUEBA_SERVO,       // 13: solo para probar el servo con el joystick 1
+    PRUEBA_BOTONES      // 14: solo para probar los dos joysticks y sus botones
 };
 
-constexpr uint8_t CANTIDAD_JUEGOS = PRUEBA_SERVO;
+constexpr uint8_t CANTIDAD_JUEGOS = PRUEBA_BOTONES;
 
 // Arranca los timers de la maquina general (envio a Qt y reloj de la partida).
 // Llamar una sola vez, desde InicializarAplicacion.

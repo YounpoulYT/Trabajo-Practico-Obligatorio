@@ -510,8 +510,9 @@ void NewRecord(void)
 
 
 
-// Selector: 4 cajitas por hoja (una por modulo de arriba). Con 13 juegos hay 4 hojas:
-// 1-4, 5-8, 9-12 y 13 (la prueba del servo). Al pasar de una hoja a otra cambia sola.
+// Selector: 4 cajitas por hoja (una por modulo de arriba). Con 14 juegos hay 4 hojas:
+// 1-4, 5-8, 9-12 y 13-14 (las pruebas del servo y de los botones). Al pasar de una hoja
+// a otra cambia sola.
 #define JUEGOS_POR_HOJA     4
 
 static uint8_t juegoQueRespira = 1;

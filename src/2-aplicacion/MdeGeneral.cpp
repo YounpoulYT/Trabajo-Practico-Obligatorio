@@ -15,6 +15,7 @@
 #include "Juegos/Dino/maquinaDino.h"
 #include "Juegos/Simon/maquinaSimon.h"
 #include "Juegos/PruebaServo/maquinaPruebaServo.h"
+#include "Juegos/PruebaBotones/maquinaPruebaBotones.h"
 #include "MAX7219.h"
 enum estadosGeneral { ESPERANDO, SELECCIONANDO, JUGANDO, RESULTADO };
 static estadosGeneral estado = ESPERANDO;
@@ -41,7 +42,7 @@ static uint8_t segundosEnResultado = 0;
 // COMUNICACION CON QT
 // Cada medio segundo se manda a la PC una trama segun el estado (ver CONEXIONES.txt):
 //   ESPERANDO      -> #M00$
-//   SELECCIONANDO  -> #M01$ .. #M13$  (juego marcado)
+//   SELECCIONANDO  -> #M01$ .. #M14$  (juego marcado)
 //   cada juego     -> su propia trama (ver la tabla en CONEXIONES.txt)
 // ---------------------------------------------------------------------------
 
@@ -111,6 +112,7 @@ static void iniciarJuego()
         case DINO:            IniciarDino();       break;
         case SIMON:           IniciarSimon();      break;
         case PRUEBA_SERVO:    IniciarPruebaServo(); break;
+        case PRUEBA_BOTONES:  IniciarPruebaBotones(); break;
     }
 
     estado = JUGANDO;
@@ -403,6 +405,17 @@ void MdeGeneral(void)
                         terminarPorError();
                     break;
                 }
+
+                case PRUEBA_BOTONES:
+                {
+                    // Tambien es una prueba: al mantener la palanca 1 se vuelve directo al selector
+                    EstadoPruebaBotones resultado = MaquinaPruebaBotones();
+                    if (resultado == PRUEBA_BOTONES_SALIR)
+                        entrarAlSelector();
+                    else if (resultado == PRUEBA_BOTONES_ERROR_MATRIZ)
+                        terminarPorError();
+                    break;
+                }
             }
             break;
 
@@ -542,8 +555,9 @@ static void EnviarJuegoQt(uint8_t e)
             g_pc.EnviarJuego('I', v, a, 4);
             break;
         }
-        case PRUEBA_SERVO:  // no tiene pantalla propia: Qt sigue mostrando el menu con el 13 marcado
-            g_pc.EnviarMenu(PRUEBA_SERVO);
+        case PRUEBA_SERVO:      // las pruebas no tienen pantalla propia:
+        case PRUEBA_BOTONES:    // Qt sigue mostrando el menu con la prueba marcada
+            g_pc.EnviarMenu(juegoSeleccionado);
             break;
     }
 }

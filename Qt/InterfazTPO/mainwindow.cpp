@@ -21,7 +21,7 @@ static const QString ESTILO_CASILLA =
     "border: 3px solid #ff60b0; border-radius: 10px;";
 
 // Cantidad de juegos del menu (igual que CANTIDAD_JUEGOS en la placa)
-static const int CANTIDAD_JUEGOS = 13;      // el 13 es la prueba del servo
+static const int CANTIDAD_JUEGOS = 14;      // el 13 y el 14 son pruebas (servo y botones)
 
 // Animaciones: un cuadro cada 80 ms (12 cuadros por segundo)
 static const int MS_POR_CUADRO = 80;
@@ -226,7 +226,7 @@ void MainWindow::ProcesarTrama( QByteArray trama )
     // La tabla completa esta en CONEXIONES.txt
     switch ( tipo )
     {
-        case 'M':   // menu: #M00$ = PRESS TO START, #M01$..#M13$ = juego marcado
+        case 'M':   // menu: #M00$ = PRESS TO START, #M01$..#M14$ = juego marcado
             if ( trama.size() == 3 && Numero( trama , 1 , 2 ) <= CANTIDAD_JUEGOS )
             {
                 int opcion = Numero( trama , 1 , 2 );
@@ -309,7 +309,7 @@ void MainWindow::MostrarMenu( int opcion )
     QLabel *juegos[CANTIDAD_JUEGOS] = { ui->labelJuego1 , ui->labelJuego2 , ui->labelJuego3 , ui->labelJuego4 ,
                                         ui->labelJuego5 , ui->labelJuego6 , ui->labelJuego7 , ui->labelJuego8 ,
                                         ui->labelJuego9 , ui->labelJuego10 , ui->labelJuego11 , ui->labelJuego12 ,
-                                        ui->labelJuego13 };
+                                        ui->labelJuego13 , ui->labelJuego14 };
 
     m_opcionMenu = opcion;
 
@@ -868,7 +868,7 @@ void MainWindow::onTimerAnimacion()
             QLabel *juegos[CANTIDAD_JUEGOS] = { ui->labelJuego1 , ui->labelJuego2 , ui->labelJuego3 , ui->labelJuego4 ,
                                                 ui->labelJuego5 , ui->labelJuego6 , ui->labelJuego7 , ui->labelJuego8 ,
                                                 ui->labelJuego9 , ui->labelJuego10 , ui->labelJuego11 , ui->labelJuego12 ,
-                                        ui->labelJuego13 };
+                                        ui->labelJuego13 , ui->labelJuego14 };
             int brillo = 160 + int( 80 * qSin( m_cuadro * 0.4 ) );
             juegos[ m_opcionMenu - 1 ]->setStyleSheet( ESTILO_JUEGO_MARCADO.arg( QColor( 255 , brillo , 0 ).name() ) );
             break;
