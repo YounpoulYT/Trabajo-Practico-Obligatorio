@@ -1,17 +1,15 @@
 #ifndef MAQUINA_PRUEBA_SERVO_H_
 #define MAQUINA_PRUEBA_SERVO_H_
-#include "tipos.h"
 
-// Cada periodo de PWM dura 20 ms. Usar multiplos de 20.
-constexpr int CIERRE_SERVO = 0;
-constexpr int PASO_SERVO_GRADOS = 1;
-constexpr int INTERVALO_SERVO_MS = 100;
-
-// JUEGO 13: PRUEBA DEL SERVO (solo para probar el motor, no es un juego de verdad)
-// - Derecha aumenta el angulo mostrado. El cierre se muestra como cero.
-// - Izquierda reduce el angulo mostrado.
-// - Palanca del joystick 1: sale y vuelve al selector.
-// En la matriz se ve la posicion relativa al cierre y una barra.
+// JUEGO 13: PRUEBA MANUAL DEL SERVO (para ver hasta donde llega la compuerta)
+// - Arranca en 90 grados = compuerta cerrada.
+// - Joystick 1 a la derecha / izquierda: sube / baja de a 5 grados (rapido).
+// - Boton derecho / izquierdo del joystick 1: sube / baja de a 1 grado (ajuste fino).
+// - Va de 0 a 180. En la matriz se ve el numero que se le manda al servo.
+// - Palanca del joystick 1: el servo vuelve solo a 90 (de a poco) y recien ahi sale.
+// Con los numeros donde la compuerta hace tope se ajustan GIRO_ANTIHORARIO y
+// GIRO_HORARIO en Premio/maquinaPremio.cpp.
+// (La prueba de la secuencia completa del premio quedo comentada en el .cpp.)
 
 enum EstadoPruebaServo
 {
@@ -20,8 +18,7 @@ enum EstadoPruebaServo
     PRUEBA_SERVO_ERROR_MATRIZ
 };
 
-int PosicionPruebaServo(void);
-void IniciarPruebaServo(uint16_t posicionActual = CIERRE_SERVO);
+void IniciarPruebaServo(void);
 EstadoPruebaServo MaquinaPruebaServo(void);
 
 #endif

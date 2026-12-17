@@ -6,13 +6,30 @@
 
 namespace
 {
-    uint16_t recorrido;
+    constexpr int MINIMO = 0;               // grados que se le pueden mandar al servo
+    constexpr int MAXIMO = 180;
+    constexpr int CERRADA = 90;             // compuerta cerrada (el medio)
+    constexpr int PASO_JOYSTICK = 5;        // grados por decima con el joystick empujado
+    constexpr int PASO_BOTON = 1;           // grados por cada apretada de boton
+    constexpr uint16_t MS_POR_ORDEN = 100;  // tanda de pulsos de cada movimiento
+
     Timer reloj;
     EstadoPruebaServo estado;
-    uint16_t posicion;
+    int grados;                 // lo que se le manda al servo (0 a 180)
+    bool hayQueMandar;          // grados cambio y todavia no se le mando al servo
+    bool saliendo;              // se apreto la palanca: vuelve a 90 y despues sale
     bool anteriorPalanca;
-    bool inicioPendiente;
-    bool palancaHabilitada;
+    bool anteriorDerecho;
+    bool anteriorIzquierdo;
+
+    // Suma (o resta) grados sin salirse de 0 a 180
+    void Mover(int cuanto)
+    {
+        grados += cuanto;
+        if (grados > MAXIMO) grados = MAXIMO;
+        if (grados < MINIMO) grados = MINIMO;
+        hayQueMandar = true;
+    }
 
     // Arriba "SERVO", en el medio los grados y abajo una barra hasta donde esta
     void Dibujar()
@@ -20,18 +37,15 @@ namespace
         g_matriz.Limpiar();
         EscribirCentrado("SERVO", 1);
 
-        char numero[6];
-        const int relativo = int(posicion) - CIERRE_SERVO;
-        const int n = relativo < 0 ? -relativo : relativo;
+        char numero[4];
         int i = 0;
-        if (relativo < 0) numero[i++] = '-';
-        if (n >= 100) numero[i++] = char('0' + n / 100);
-        if (n >= 10)  numero[i++] = char('0' + (n / 10) % 10);
-        numero[i++] = char('0' + n % 10);
+        if (grados >= 100) numero[i++] = char('0' + grados / 100);
+        if (grados >= 10)  numero[i++] = char('0' + (grados / 10) % 10);
+        numero[i++] = char('0' + grados % 10);
         numero[i] = '\0';
         EscribirCentrado(numero, 8);
 
-        int largo = posicion * MATRIZ_COLUMNAS / (recorrido + 1) + 1;
+        int largo = grados * MATRIZ_COLUMNAS / (MAXIMO + 1) + 1;
         for (int c = 0; c < largo; c++)
             PixelJuego(15, c);
 
@@ -39,63 +53,52 @@ namespace
             estado = PRUEBA_SERVO_ERROR_MATRIZ;
     }
 
-    void Mover(uint16_t destino, uint16_t duracionMs)
-    {
-        if (!g_servo.setPosicion(recorrido - destino, duracionMs))
-        {
-            reloj.TimerStop();
-            g_matriz.Limpiar();
-            EscribirCentrado("ERROR", 5);
-            if (!MostrarMatriz())
-                estado = PRUEBA_SERVO_ERROR_MATRIZ;
-            return;
-        }
-        posicion = destino;
-        Dibujar();
-    }
-
+    // Cada decima: mueve con el joystick (o vuelve a 90 si esta saliendo) y redibuja
     void Paso()
     {
-        if (estado != PRUEBA_SERVO_EN_CURSO)
-            return;
-
-        reloj.TimerStart(1, Paso, Timer::DEC);
-        if (g_servo.activo())
-            return;
-
-        if (inicioPendiente)
+        if (saliendo)
         {
-            // Volver al cero original desde la ultima orden, sin buscar el centro.
-            if (posicion > CIERRE_SERVO)
-            {
-                Mover(posicion - 1, INTERVALO_SERVO_MS);
-                return;
-            }
-            inicioPendiente = false;
-            Dibujar();
-            return;
+            // Vuelve a la compuerta cerrada de a PASO_JOYSTICK como mucho, para que no golpee
+            int falta = CERRADA - grados;
+            if (falta > PASO_JOYSTICK)  falta = PASO_JOYSTICK;
+            if (falta < -PASO_JOYSTICK) falta = -PASO_JOYSTICK;
+            if (falta != 0)
+                Mover(falta);
+        }
+        else
+        {
+            Joystick::direccion_t direccion = g_joy1.GetDireccion();
+            if (direccion == Joystick::DERECHA)
+                Mover(PASO_JOYSTICK);
+            else if (direccion == Joystick::IZQUIERDA)
+                Mover(-PASO_JOYSTICK);
         }
 
-        Joystick::direccion_t direccion = g_joy1.GetDireccion();
-        if (direccion == Joystick::CENTRO)
-            palancaHabilitada = true;
+        Dibujar();
+        if (estado == PRUEBA_SERVO_EN_CURSO)
+            reloj.TimerStart(1, Paso, Timer::DEC);
+    }
 
-        if (!palancaHabilitada)
-            return;
-
-        if (direccion == Joystick::DERECHA && posicion < recorrido)
-            Mover(posicion + PASO_SERVO_GRADOS > recorrido ? recorrido : posicion + PASO_SERVO_GRADOS, INTERVALO_SERVO_MS);
-        else if (direccion == Joystick::IZQUIERDA && posicion > 0)
-            Mover(posicion < PASO_SERVO_GRADOS ? 0 : posicion - PASO_SERVO_GRADOS, INTERVALO_SERVO_MS);
+    // El servo recibe una tanda de pulsos por orden. Si todavia esta mandando la
+    // anterior, se prueba de nuevo en la proxima vuelta.
+    void MandarAlServo()
+    {
+        if (hayQueMandar && !g_servo.activo())
+        {
+            if (g_servo.setPosicion(grados, MS_POR_ORDEN))
+                hayQueMandar = false;
+        }
     }
 }
 
-void IniciarPruebaServo(uint16_t posicionActual)
+void IniciarPruebaServo(void)
 {
     reloj.TimerStop();
-    recorrido = g_servo.recorrido();
-    posicion = posicionActual;
-    anteriorPalanca = true;     // la palanca con la que se eligio el juego no cuenta
+
+    // Los botones con los que se eligio el juego no cuentan
+    anteriorPalanca = true;
+    anteriorDerecho = true;
+    anteriorIzquierdo = true;
 
     if (!g_matrizLista || !g_matriz.SetIntensidad(BRILLO_ALTO))
     {
@@ -105,9 +108,11 @@ void IniciarPruebaServo(uint16_t posicionActual)
     }
 
     estado = PRUEBA_SERVO_EN_CURSO;
-    palancaHabilitada = false;
-    inicioPendiente = true;
-    Paso();
+    grados = CERRADA;
+    hayQueMandar = true;        // al entrar se le manda 90 (compuerta cerrada)
+    saliendo = false;
+    Dibujar();
+    reloj.TimerStart(1, Paso, Timer::DEC);
 }
 
 EstadoPruebaServo MaquinaPruebaServo(void)
@@ -147,10 +152,6 @@ EstadoPruebaServo MaquinaPruebaServo(void)
     //     LanzarPremio();
 
     reloj.TmrEvent();
+    MandarAlServo();
     return estado;
-}
-
-int PosicionPruebaServo(void)
-{
-    return posicion;
 }
