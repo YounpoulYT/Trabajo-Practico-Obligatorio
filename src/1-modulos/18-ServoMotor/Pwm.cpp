@@ -1,4 +1,4 @@
-#include "pwm.h"
+#include "Pwm.h"
 #include "LPC845.h"
 #include "swm.h"
 

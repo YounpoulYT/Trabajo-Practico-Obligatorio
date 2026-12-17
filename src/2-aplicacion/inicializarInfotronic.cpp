@@ -25,7 +25,7 @@ bool g_matrizLista = false;
 Adc g_adcJoy1X(3, Adc::PROMEDIO);
 Adc g_adcJoy1Y(4, Adc::PROMEDIO);
 
-Joystick g_joy1(&g_adcJoy1X, &g_adcJoy1Y, true, false);
+Joystick g_joy1(&g_adcJoy2X, &g_adcJoy2Y, false, true);
 
 DigitalInputs g_swJoy1(
     Gpio::PORT0, 28, Gpio::PULLUP, Gpio::LOW, 20
@@ -33,11 +33,11 @@ DigitalInputs g_swJoy1(
 
 // Medido con el tester: el boton derecho esta en P0_30 y el izquierdo en P0_29
 DigitalInputs g_derJoy1(
-    Gpio::PORT0, 30, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 19, Gpio::PULLUP, Gpio::LOW, 20//30 29 JOY 1
 );
 
 DigitalInputs g_izqJoy1(
-    Gpio::PORT0, 29, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 26, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 // JOYSTICK 2
@@ -46,14 +46,14 @@ Adc g_adcJoy2X(5, Adc::PROMEDIO);
 Adc g_adcJoy2Y(6, Adc::PROMEDIO);
 
 // El horizontal de este joystick NO se invierte (estaba al reves que el del jugador 1)
-Joystick g_joy2(&g_adcJoy2X, &g_adcJoy2Y, false, true);
+Joystick g_joy2(&g_adcJoy1X, &g_adcJoy1Y, true, false);
 
 DigitalInputs g_swJoy2(
-    Gpio::PORT0, 19, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 30, Gpio::PULLUP, Gpio::LOW, 20 //19 26
 );
 
 DigitalInputs g_derJoy2(
-    Gpio::PORT0, 26, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 29, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 DigitalInputs g_izqJoy2(
@@ -86,8 +86,9 @@ Gpio g_out2(Gpio::PORT1, 2, Gpio::PUSHPULL,
 // Senal en P0_9 (la salida MAT0 del CTIMER0 se pone en ese pin con la matriz de conmutacion).
 // El servo se alimenta con la fuente de 5 V; al micro solo va la senal (y el GND comun).
 
-Servo g_servo(0, 9);
-
+// Puerto, pin, pulso minimo (us), pulso maximo (us), recorrido (grados).
+// Solo si la ficha del modelo lo indica: Servo g_servo(0, 9, 500, 2500, 270);
+Servo g_servo(0, 9, 536, 2464, 180);
 // UART
 
 Uart uart0(
@@ -128,6 +129,5 @@ void InicializarInfotronic(void)
         g_spiMatriz.Inicializar(24000000UL, 500000UL, 0)
         && g_matriz.Inicializar(BRILLO_MEDIO);
 
-    // Servo: el CTIMER0 cuenta con el reloj de 24 MHz
-    g_servo.inicializar(24000000UL);
+    g_servo.inicializarConPllDelProyecto();
 }

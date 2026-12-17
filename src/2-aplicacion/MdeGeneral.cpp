@@ -69,6 +69,58 @@ static uint16_t tiempoPartida = 0;               // segundos que lleva la partid
 static uint8_t resultadoQt = QT_JUGANDO;         // como termino la ultima partida
 static uint8_t estadoJuegoQt = QT_JUGANDO;       // mientras se juega: jugando o preparando
 
+// Escala del juego 13: el cero mostrado corresponde al cierre mecanico.
+// Cada orden dura cinco periodos de PWM. El CTIMER0 avisa al terminar.
+namespace
+{
+    constexpr int AMPLITUD_PREMIO = 65;
+
+    enum FasePremio { REPOSO, CERRAR, IDA, VUELTA };
+    FasePremio fasePremio = REPOSO;
+    int posicionPremio;
+    bool premioSolicitado = false;
+
+    void iniciarPremio()
+    {
+        if (premioSolicitado || g_servo.recorrido() < CIERRE_SERVO + AMPLITUD_PREMIO)
+            return;
+
+        premioSolicitado = true;
+        fasePremio = posicionPremio == CIERRE_SERVO ? IDA : CERRAR;
+    }
+
+    void actualizarPremio()
+    {
+        if (fasePremio == REPOSO || g_servo.activo())
+            return;
+
+        const int destino = fasePremio == IDA ? CIERRE_SERVO + AMPLITUD_PREMIO : CIERRE_SERVO;
+        FasePremio siguiente = REPOSO;
+        if (fasePremio == CERRAR)
+            siguiente = IDA;
+        else if (fasePremio == IDA)
+            siguiente = VUELTA;
+
+        int paso = destino - posicionPremio;
+        if (paso > PASO_SERVO_GRADOS)
+            paso = PASO_SERVO_GRADOS;
+        else if (paso < -PASO_SERVO_GRADOS)
+            paso = -PASO_SERVO_GRADOS;
+
+        const int nueva = posicionPremio + paso;
+        // Misma inversion que en Mover() de la prueba manual.
+        if (!g_servo.setPosicion(g_servo.recorrido() - nueva, INTERVALO_SERVO_MS))
+        {
+            fasePremio = REPOSO;
+            return;
+        }
+
+        posicionPremio = nueva;
+        if (posicionPremio == destino)
+            fasePremio = siguiente;
+    }
+}
+
 static void entrarAlSelector()
 {
     movimientoHabilitado = false;
@@ -91,6 +143,7 @@ static void entrarAResultado()
 
 static void iniciarJuego()
 {
+    premioSolicitado = false;
     tiempoPartida = 0;          // empieza una partida nueva: el reloj vuelve a 0
     resultadoQt = QT_JUGANDO;
     estadoJuegoQt = QT_JUGANDO;
@@ -110,7 +163,7 @@ static void iniciarJuego()
         case FLAPPY:          IniciarFlappy();     break;
         case DINO:            IniciarDino();       break;
         case SIMON:           IniciarSimon();      break;
-        case PRUEBA_SERVO:    IniciarPruebaServo(); break;
+        case PRUEBA_SERVO:    IniciarPruebaServo(posicionPremio); break;
     }
 
     estado = JUGANDO;
@@ -143,6 +196,7 @@ static void terminarGanado(uint16_t puntaje)
         record[juegoSeleccionado] = puntaje;
 
     resultadoQt = QT_GANO;
+    iniciarPremio();
     YouWin();
     esperaperder.TimerStart(TIEMPO_RESULTADO);
     entrarAResultado();
@@ -152,6 +206,9 @@ static void terminarGanado(uint16_t puntaje)
 static void terminarDeADos(uint8_t ganador)
 {
     resultadoQt = (ganador == 0) ? QT_EMPATE : ganador;
+
+    if (ganador == 1 || ganador == 2)
+        iniciarPremio();
 
     if (ganador == 1)
         Player1Wins();
@@ -183,12 +240,14 @@ static void terminarPorError()
 
 void InicializarMdeGeneral(void)
 {
+    posicionPremio = CIERRE_SERVO;
     t_PC.TimerStart(5);         // 5 decimas
     t_Segundo.TimerStart(1);    // 1 segundo
 }
 
 void MdeGeneral(void)
 {
+    actualizarPremio();
     esperaperder.TmrEvent();
     esperaRecord.TmrEvent();
     t_PC.TmrEvent();
@@ -214,6 +273,8 @@ void MdeGeneral(void)
             if (confirmarHabilitado && botonApretado)
             {
                 confirmarHabilitado = false;
+                if (fasePremio != REPOSO)
+                    break;
                 iniciarJuego();
                 break;
             }
@@ -255,6 +316,9 @@ void MdeGeneral(void)
                 {
                     EstadoPong resultado = MaquinaPong();
                     // Durante el festejo del pong, a Qt se le manda quien gano
+                    // Se recibe PONG_FESTEJO durante muchos ciclos de la misma partida.
+                    if (resultado == PONG_FESTEJO || resultado == PONG_GANO_1 || resultado == PONG_GANO_2)
+                        iniciarPremio();
                     if (resultado == PONG_FESTEJO)
                         estadoJuegoQt = (PuntosPong(0) > PuntosPong(1)) ? QT_GANO_J1 : QT_GANO_J2;
                     // El pong muestra su propio festejo y vuelve directo al selector.
@@ -397,6 +461,8 @@ void MdeGeneral(void)
                 {
                     // Es solo una prueba: con la palanca se vuelve directo al selector
                     EstadoPruebaServo resultado = MaquinaPruebaServo();
+                    // Si se dejo la prueba lejos del centro, volver en pasos al ganar.
+                    posicionPremio = PosicionPruebaServo();
                     if (resultado == PRUEBA_SERVO_SALIR)
                         entrarAlSelector();
                     else if (resultado == PRUEBA_SERVO_ERROR_MATRIZ)
