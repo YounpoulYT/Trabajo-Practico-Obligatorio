@@ -27,7 +27,7 @@ constexpr uint8_t BRILLO_MEDIO = 7;
 
 #define SP      g_in0
 #define SA      g_in1
-#define SC      g_in2
+// #define SC      g_in2      (P0_31 ahora es del joystick 1)
 
 #define MA      g_out0
 #define MC      g_out1
@@ -36,7 +36,7 @@ constexpr uint8_t BRILLO_MEDIO = 7;
 
 extern Gpio g_in0;
 extern Gpio g_in1;
-extern Gpio g_in2;
+// extern Gpio g_in2;        (P0_31 ahora es del joystick 1)
 
 // SALIDAS DIGITALES
 

@@ -1,6 +1,6 @@
 ==============================================================================
  TPO INFO 2 - CONEXIONES DEL HARDWARE  (proyecto R2002)
- Actualizado: 16/12/2026 (joysticks medidos con el tester, servo en P0_9)
+ Actualizado: 16/12/2026 (joysticks medidos con el tester, servo en P0_9, premio de 90 grados)
 ==============================================================================
 
  Siguiendo la forma de trabajo de la catedra NO hay un archivo de pines:
@@ -52,7 +52,7 @@
    P0_23    VRx  eje horizontal (ADC 3)     azul         g_adcJoy1X
    P0_22    VRy  eje vertical   (ADC 4)     gris         g_adcJoy1Y
    P0_29    Pulsador izquierdo              negro        g_izqJoy1  (DigitalInputs)
-   P0_30    Pulsador derecho                rojo         g_derJoy1  (DigitalInputs)
+   P0_31    Pulsador derecho                rojo         g_derJoy1  (DigitalInputs)
 
    - La palanca completa es el objeto g_joy1 (clase Joystick, en
      src/1-modulos/15-joystick). Recibe los dos Adc ya creados:
@@ -61,6 +61,10 @@
    - P0_29 y P0_30: en src/1-modulos/02-gpio/Gpio.cpp la tabla IOCON_INDEX_PIO0
      tenia un 0 para estos dos pines (el registro de P0_17) y su pull-up nunca
      se configuraba. Se corrigio con los registros 50 y 51 (manual UM11029).
+   - 17/12/2026: el pulsador derecho se paso de P0_30 a P0_31 (P0_30 parecia andar
+     mal). P0_31 era g_in2 / SC de la plantilla de la Infotronic, que no se usaba,
+     y quedo comentado en inicializarInfotronic. En la tabla de Gpio.cpp, P0_31 usa
+     el registro 35, que ya estaba bien.
 
 
 3) JOYSTICK 2  (JUGADOR 2)
@@ -120,18 +124,37 @@
      -      VCC (+5 V de la fuente)         rojo         -
      -      GND (fuente y placa unidos)     marron       -
 
-   - Se crea con  Servo g_servo( 0 , 9 );  (rango por defecto de la clase: 1000 a 2000 us)
+   - Se crea con  Servo g_servo( 0 , 9 , 536 , 2464 , 180 );
+     (pulso de 536 us = 0 grados, 1500 us = 90 grados = el medio, 2464 us = 180 grados).
+     Si los 90 grados del premio no quedan justos, se calibra con esos dos pulsos.
 
    - En la LPC845-BRK el pin esta en la posicion 18 del conector (rotulado PIO0_9).
    - El reloj de la placa NO usa cristal externo (el PLL arranca del oscilador
      interno), por eso P0_9 queda libre para el servo.
-   - Se inicializa en InicializarInfotronic() con g_servo.inicializar( 24000000UL ).
+   - Se inicializa en InicializarInfotronic() con g_servo.inicializar( 48000000UL ):
+     Inicializar_PLL() deja el micro en 48 MHz (12 MHz x 4), igual que usa la Uart.
    - Se mueve con g_servo.setPosicion( grados , milisegundos ): manda una tanda
      de pulsos (uno cada 20 ms). Si todavia esta mandando la anterior devuelve false.
-   - Ningun juego lo mueve, salvo el 13 (PRUEBA DEL SERVO): joystick 1 a la
-     derecha gira en sentido horario, a la izquierda antihorario, la palanca sale.
-     Si gira al reves, cambiar SENTIDO_INVERTIDO en
-     src/2-aplicacion/Juegos/PruebaServo/maquinaPruebaServo.cpp
+
+   EL PREMIO (src/2-aplicacion/Premio/maquinaPremio.cpp)
+   - El servo esta en el medio de la tapa circular. Cada vez que alguien gana
+     (juego de a uno ganado, o juego de a dos con ganador; en empate no):
+        1) gira 90 grados en sentido ANTIHORARIO  (se abre una puertita)
+        2) vuelve al medio
+        3) gira 90 grados en sentido HORARIO      (se abre la otra puertita)
+        4) vuelve al medio
+   - Se mueve de a 3 grados cada 40 ms (90 grados en 1,2 s) y cada puertita queda
+     abierta 1 segundo. Todo eso se cambia con las constantes de maquinaPremio.cpp
+     (PASO_GRADOS, MS_POR_PASO, MS_ABIERTA y la tabla "secuencia").
+   - Si gira al reves, cambiar SENTIDO_INVERTIDO en maquinaPremio.cpp.
+   - Cuanto abre cada lado: GIRO_ANTIHORARIO y GIRO_HORARIO (90 cada uno).
+   - El juego 13 (PRUEBA MANUAL DEL SERVO) sirve para ver hasta donde llega:
+     arranca en 90 (cerrada), el joystick 1 mueve de a 5 grados y los botones
+     del joystick 1 de a 1 grado, entre 0 y 180. En la matriz se ve el numero.
+     La palanca lo vuelve a 90 de a poco y sale. Si de un lado hace tope antes,
+     se baja el GIRO de ese lado (180 = antihorario, 0 = horario, con
+     SENTIDO_INVERTIDO en false). La prueba de la secuencia completa quedo
+     comentada en maquinaPruebaServo.cpp.
    - La carpeta 18-ServoMotor se agrego a los include paths del proyecto (.cproject).
 
 

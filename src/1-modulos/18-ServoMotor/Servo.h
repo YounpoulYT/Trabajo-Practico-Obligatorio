@@ -1,7 +1,7 @@
 #ifndef TPO_SERVO_H_
 #define TPO_SERVO_H_
 
-#include "pwm.h"
+#include "Pwm.h"
 
 class Servo : public Pwm
 {
@@ -10,6 +10,7 @@ public:
     Servo(uint8_t puerto, uint8_t pin, uint16_t pulsoMinUs = 1000,
           uint16_t pulsoMaxUs = 2000, uint16_t recorridoGrados = 180);
 
+    // Manda una tanda de pulsos para llevarlo a "grados" (0 a recorrido).
     // Una llamada por movimiento. Duracion redondeada hacia arriba a 20 ms.
     bool setPosicion(uint16_t grados, uint16_t duracionMs = 700);
 

@@ -31,9 +31,10 @@ DigitalInputs g_swJoy1(
     Gpio::PORT0, 28, Gpio::PULLUP, Gpio::LOW, 20
 );
 
-// Medido con el tester: el boton derecho esta en P0_30 y el izquierdo en P0_29
+// El boton derecho estaba en P0_30 (medido con el tester), pero ese pin parecia andar mal
+// y se paso el cable al de abajo, P0_31. El izquierdo sigue en P0_29.
 DigitalInputs g_derJoy1(
-    Gpio::PORT0, 30, Gpio::PULLUP, Gpio::LOW, 20
+    Gpio::PORT0, 31, Gpio::PULLUP, Gpio::LOW, 20
 );
 
 DigitalInputs g_izqJoy1(
@@ -68,8 +69,9 @@ Gpio g_in0(Gpio::PORT0, 4, Gpio::PULLUP,
 Gpio g_in1(Gpio::PORT0, 7, Gpio::PULLUP,
            Gpio::INPUT, Gpio::LOW);
 
-Gpio g_in2(Gpio::PORT0, 31, Gpio::PULLUP,
-           Gpio::INPUT, Gpio::LOW);
+// P0_31 ahora es el boton derecho del joystick 1 (g_derJoy1). g_in2 (SC) no se usaba.
+// Gpio g_in2(Gpio::PORT0, 31, Gpio::PULLUP,
+//            Gpio::INPUT, Gpio::LOW);
 
 // SALIDAS DIGITALES INFOTRONIC
 
@@ -86,7 +88,10 @@ Gpio g_out2(Gpio::PORT1, 2, Gpio::PUSHPULL,
 // Senal en P0_9 (la salida MAT0 del CTIMER0 se pone en ese pin con la matriz de conmutacion).
 // El servo se alimenta con la fuente de 5 V; al micro solo va la senal (y el GND comun).
 
-Servo g_servo(0, 9);
+// Puerto, pin, pulso minimo (us), pulso maximo (us), recorrido (grados).
+// 536 us = 0 grados, 1500 us = 90 grados (el medio), 2464 us = 180 grados.
+// Si los 90 grados del premio no quedan justos, se calibra cambiando estos dos pulsos.
+Servo g_servo(0, 9, 536, 2464, 180);
 
 // UART
 
@@ -128,6 +133,8 @@ void InicializarInfotronic(void)
         g_spiMatriz.Inicializar(24000000UL, 500000UL, 0)
         && g_matriz.Inicializar(BRILLO_MEDIO);
 
-    // Servo: el CTIMER0 cuenta con el reloj de 24 MHz
-    g_servo.inicializar(24000000UL);
+    // Servo: el CTIMER0 cuenta con el reloj del micro. Inicializar_PLL() lo deja en
+    // 48 MHz (FRO de 12 MHz x 4), el mismo valor que usa la Uart para el baudrate.
+    // (Antes se le pasaba 24 MHz y los pulsos salian de la mitad del ancho.)
+    g_servo.inicializar(48000000UL);
 }

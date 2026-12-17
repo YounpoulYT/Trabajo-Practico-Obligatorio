@@ -1,4 +1,4 @@
-#include "servo.h"
+#include "Servo.h"
 
 Servo::Servo(uint8_t puerto, uint8_t pin, uint16_t pulsoMinUs,
              uint16_t pulsoMaxUs, uint16_t recorridoGrados)
@@ -14,8 +14,9 @@ bool Servo::setPosicion(uint16_t grados, uint16_t duracionMs)
         m_minUs == 0 || m_minUs >= m_maxUs || m_maxUs >= periodoUs)
         return false;
 
+    // Regla de tres: 0 grados -> pulso minimo, recorrido -> pulso maximo
     uint32_t amplitud = m_maxUs - m_minUs;
     uint16_t pulso = m_minUs + (amplitud * grados) / m_recorrido;
-    uint16_t cantidad = (duracionMs + 19u) / 20u;
+    uint16_t cantidad = (duracionMs + 19u) / 20u;      // un pulso cada 20 ms
     return emitir(periodoUs, pulso, cantidad);
 }

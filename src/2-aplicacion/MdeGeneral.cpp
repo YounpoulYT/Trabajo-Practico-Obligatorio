@@ -16,18 +16,20 @@
 #include "Juegos/Simon/maquinaSimon.h"
 #include "Juegos/PruebaServo/maquinaPruebaServo.h"
 #include "Juegos/PruebaBotones/maquinaPruebaBotones.h"
+#include "Premio/maquinaPremio.h"
 #include "MAX7219.h"
+
 enum estadosGeneral { ESPERANDO, SELECCIONANDO, JUGANDO, RESULTADO };
 static estadosGeneral estado = ESPERANDO;
 // La lista de juegos (enum juegos) esta en MdeGeneral.h
 static uint8_t juegoSeleccionado;
-bool movimientoHabilitado;
-bool confirmarHabilitado;
-void comenzar(void);
-void comenzarR(void);
+static bool movimientoHabilitado;
+static bool confirmarHabilitado;
+static void comenzar(void);
+static void comenzarR(void);
 static uint16_t record[CANTIDAD_JUEGOS + 1];   // mejor puntaje de cada juego de a uno
-Timer esperaperder(Timer::SEG, comenzar);
-Timer esperaRecord(Timer::SEG, comenzarR);
+static Timer esperaperder(Timer::SEG, comenzar);
+static Timer esperaRecord(Timer::SEG, comenzarR);
 
 // Cuanto dura la pantalla de resultado (perdiste / ganaste / record) antes de volver al menu.
 // Apretando cualquier boton se vuelve antes.
@@ -145,6 +147,7 @@ static void terminarGanado(uint16_t puntaje)
         record[juegoSeleccionado] = puntaje;
 
     resultadoQt = QT_GANO;
+    LanzarPremio();             // gano: el servo suelta los caramelos
     YouWin();
     esperaperder.TimerStart(TIEMPO_RESULTADO);
     entrarAResultado();
@@ -154,6 +157,9 @@ static void terminarGanado(uint16_t puntaje)
 static void terminarDeADos(uint8_t ganador)
 {
     resultadoQt = (ganador == 0) ? QT_EMPATE : ganador;
+
+    if (ganador != 0)           // si alguien gano (no en empate) hay premio
+        LanzarPremio();
 
     if (ganador == 1)
         Player1Wins();
@@ -185,12 +191,14 @@ static void terminarPorError()
 
 void InicializarMdeGeneral(void)
 {
+    InicializarPremio();        // el servo arranca en el medio
     t_PC.TimerStart(5);         // 5 decimas
     t_Segundo.TimerStart(1);    // 1 segundo
 }
 
 void MdeGeneral(void)
 {
+    MaquinaPremio();            // el premio avanza solo, en cualquier estado
     esperaperder.TmrEvent();
     esperaRecord.TmrEvent();
     t_PC.TmrEvent();
@@ -260,9 +268,14 @@ void MdeGeneral(void)
                     if (resultado == PONG_FESTEJO)
                         estadoJuegoQt = (PuntosPong(0) > PuntosPong(1)) ? QT_GANO_J1 : QT_GANO_J2;
                     // El pong muestra su propio festejo y vuelve directo al selector.
-                    // Si falla la matriz tambien vuelve (antes quedaba trabado en JUGANDO)
-                    if (resultado == PONG_GANO_1 || resultado == PONG_GANO_2 || resultado == PONG_ERROR_MATRIZ)
+                    // PONG_GANO_1/2 llega una sola vez (al terminar el festejo): ahi se da el premio.
+                    if (resultado == PONG_GANO_1 || resultado == PONG_GANO_2)
+                    {
+                        LanzarPremio();
                         entrarAlSelector();
+                    }
+                    else if (resultado == PONG_ERROR_MATRIZ)
+                        entrarAlSelector();     // si falla la matriz tambien vuelve
                     break;
                 }
 
@@ -439,14 +452,14 @@ void MdeGeneral(void)
 }
 
 // Termina la pantalla de resultado: vuelve al menu de juegos con el ultimo juego marcado
-void comenzar(void)
+static void comenzar(void)
 {
     DetenerAnimacion();
     entrarAlSelector();
 }
 
 // Despues del cartel de NEW RECORD se muestra GAME OVER el resto del tiempo
-void comenzarR(void)
+static void comenzarR(void)
 {
     DetenerAnimacion();
     GameOver();

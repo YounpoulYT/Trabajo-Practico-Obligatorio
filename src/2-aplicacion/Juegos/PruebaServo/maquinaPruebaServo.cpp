@@ -2,47 +2,50 @@
 #include "inicializarInfotronic.h"
 #include "aplicacion.h"
 #include "Juegos/utilJuegos.h"
+#include "Premio/maquinaPremio.h"
 
 namespace
 {
-    constexpr uint16_t POSICION_MAXIMA = 180;   // grados de recorrido del servo
-    constexpr uint16_t POSICION_INICIAL = 90;   // arranca en el medio
-    constexpr uint16_t PASO = 5;                // grados que gira por cada decima con el joystick empujado
-    constexpr uint16_t DURACION_MS = 100;       // tanda de pulsos que se manda en cada movimiento
-
-    // Con la mayoria de los servos, mas grados (pulso mas largo) es girar en sentido ANTIHORARIO.
-    // Por eso al ir a la derecha se le mandan menos grados. Si en el de ustedes gira al reves,
-    // cambiar esto a true.
-    constexpr bool SENTIDO_INVERTIDO = false;
+    constexpr int MINIMO = 0;               // grados que se le pueden mandar al servo
+    constexpr int MAXIMO = 180;
+    constexpr int CERRADA = 90;             // compuerta cerrada (el medio)
+    constexpr int PASO_JOYSTICK = 5;        // grados por decima con el joystick empujado
+    constexpr int PASO_BOTON = 1;           // grados por cada apretada de boton
+    constexpr uint16_t MS_POR_ORDEN = 100;  // tanda de pulsos de cada movimiento
 
     Timer reloj;
     EstadoPruebaServo estado;
-    uint16_t posicion;          // 0 = todo a la izquierda, 180 = todo a la derecha
-    bool hayQueMandar;          // la posicion cambio y todavia no se le mando al servo
+    int grados;                 // lo que se le manda al servo (0 a 180)
+    bool hayQueMandar;          // grados cambio y todavia no se le mando al servo
+    bool saliendo;              // se apreto la palanca: vuelve a 90 y despues sale
     bool anteriorPalanca;
+    bool anteriorDerecho;
+    bool anteriorIzquierdo;
 
-    // Grados que se le mandan al servo segun la posicion del joystick
-    uint16_t GradosServo()
+    // Suma (o resta) grados sin salirse de 0 a 180
+    void Mover(int cuanto)
     {
-        return SENTIDO_INVERTIDO ? posicion : POSICION_MAXIMA - posicion;
+        grados += cuanto;
+        if (grados > MAXIMO) grados = MAXIMO;
+        if (grados < MINIMO) grados = MINIMO;
+        hayQueMandar = true;
     }
 
-    // Arriba "SERVO", en el medio la posicion y abajo una barra que crece hacia la derecha
+    // Arriba "SERVO", en el medio los grados y abajo una barra hasta donde esta
     void Dibujar()
     {
         g_matriz.Limpiar();
         EscribirCentrado("SERVO", 1);
 
         char numero[4];
-        uint16_t n = posicion;
         int i = 0;
-        if (n >= 100) numero[i++] = char('0' + n / 100);
-        if (n >= 10)  numero[i++] = char('0' + (n / 10) % 10);
-        numero[i++] = char('0' + n % 10);
+        if (grados >= 100) numero[i++] = char('0' + grados / 100);
+        if (grados >= 10)  numero[i++] = char('0' + (grados / 10) % 10);
+        numero[i++] = char('0' + grados % 10);
         numero[i] = '\0';
         EscribirCentrado(numero, 8);
 
-        int largo = posicion * MATRIZ_COLUMNAS / (POSICION_MAXIMA + 1) + 1;
+        int largo = grados * MATRIZ_COLUMNAS / (MAXIMO + 1) + 1;
         for (int c = 0; c < largo; c++)
             PixelJuego(15, c);
 
@@ -50,35 +53,39 @@ namespace
             estado = PRUEBA_SERVO_ERROR_MATRIZ;
     }
 
-    // Cada decima: si el joystick esta empujado a un costado, mueve la posicion
+    // Cada decima: mueve con el joystick (o vuelve a 90 si esta saliendo) y redibuja
     void Paso()
     {
-        Joystick::direccion_t direccion = g_joy1.GetDireccion();
-
-        if (direccion == Joystick::DERECHA && posicion < POSICION_MAXIMA)
+        if (saliendo)
         {
-            posicion = (posicion + PASO > POSICION_MAXIMA) ? POSICION_MAXIMA : posicion + PASO;
-            hayQueMandar = true;
-            Dibujar();
+            // Vuelve a la compuerta cerrada de a PASO_JOYSTICK como mucho, para que no golpee
+            int falta = CERRADA - grados;
+            if (falta > PASO_JOYSTICK)  falta = PASO_JOYSTICK;
+            if (falta < -PASO_JOYSTICK) falta = -PASO_JOYSTICK;
+            if (falta != 0)
+                Mover(falta);
         }
-        else if (direccion == Joystick::IZQUIERDA && posicion > 0)
+        else
         {
-            posicion = (posicion < PASO) ? 0 : posicion - PASO;
-            hayQueMandar = true;
-            Dibujar();
+            Joystick::direccion_t direccion = g_joy1.GetDireccion();
+            if (direccion == Joystick::DERECHA)
+                Mover(PASO_JOYSTICK);
+            else if (direccion == Joystick::IZQUIERDA)
+                Mover(-PASO_JOYSTICK);
         }
 
+        Dibujar();
         if (estado == PRUEBA_SERVO_EN_CURSO)
             reloj.TimerStart(1, Paso, Timer::DEC);
     }
 
-    // El servo recibe una tanda de pulsos por movimiento. Si todavia esta mandando la
-    // anterior, setPosicion devuelve false y se prueba de nuevo en la proxima vuelta.
+    // El servo recibe una tanda de pulsos por orden. Si todavia esta mandando la
+    // anterior, se prueba de nuevo en la proxima vuelta.
     void MandarAlServo()
     {
         if (hayQueMandar && !g_servo.activo())
         {
-            if (g_servo.setPosicion(GradosServo(), DURACION_MS))
+            if (g_servo.setPosicion(grados, MS_POR_ORDEN))
                 hayQueMandar = false;
         }
     }
@@ -87,7 +94,11 @@ namespace
 void IniciarPruebaServo(void)
 {
     reloj.TimerStop();
-    anteriorPalanca = true;     // la palanca con la que se eligio el juego no cuenta
+
+    // Los botones con los que se eligio el juego no cuentan
+    anteriorPalanca = true;
+    anteriorDerecho = true;
+    anteriorIzquierdo = true;
 
     if (!g_matrizLista || !g_matriz.SetIntensidad(BRILLO_ALTO))
     {
@@ -97,8 +108,9 @@ void IniciarPruebaServo(void)
     }
 
     estado = PRUEBA_SERVO_EN_CURSO;
-    posicion = POSICION_INICIAL;
-    hayQueMandar = true;        // al entrar, el servo va al medio
+    grados = CERRADA;
+    hayQueMandar = true;        // al entrar se le manda 90 (compuerta cerrada)
+    saliendo = false;
     Dibujar();
     reloj.TimerStart(1, Paso, Timer::DEC);
 }
@@ -108,12 +120,36 @@ EstadoPruebaServo MaquinaPruebaServo(void)
     if (estado != PRUEBA_SERVO_EN_CURSO)
         return estado;
 
+    // Si estaba andando el premio de una partida ganada, se espera a que termine
+    // (si no, los dos le mandarian ordenes al servo a la vez)
+    if (PremioEnCurso())
+        return estado;
+
+    // Palanca: primero vuelve a 90 y recien cuando llego (y termino la ultima orden) sale.
+    // Asi el premio, que siempre arranca desde el medio, encuentra la compuerta cerrada.
     if (SeApreto(g_swJoy1, anteriorPalanca))
+        saliendo = true;
+
+    if (saliendo && grados == CERRADA && !hayQueMandar && !g_servo.activo())
     {
         reloj.TimerStop();
         estado = PRUEBA_SERVO_SALIR;
         return estado;
     }
+
+    // Ajuste fino con los botones (hay que llamar a las dos siempre, asi cada una
+    // guarda como estaba su boton)
+    bool derecho = SeApreto(g_derJoy1, anteriorDerecho);
+    bool izquierdo = SeApreto(g_izqJoy1, anteriorIzquierdo);
+    if (!saliendo && derecho)
+        Mover(PASO_BOTON);
+    if (!saliendo && izquierdo)
+        Mover(-PASO_BOTON);
+
+    // PRUEBA DEL PREMIO (pausada). Para volver a probar la secuencia completa sin ganar
+    // un juego: comentar el ajuste fino de arriba y descomentar estas dos lineas.
+    // if (derecho || izquierdo)
+    //     LanzarPremio();
 
     reloj.TmrEvent();
     MandarAlServo();

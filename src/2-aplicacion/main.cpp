@@ -3,7 +3,7 @@
 
 int main(void)
 {
-	InicializarInfotronic();
+    InicializarInfotronic();
     InicializarAplicacion();
 
     while (1)
